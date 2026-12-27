@@ -51,6 +51,15 @@ textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:
 <label>Original thought — English</label><textarea id="thoughtEn" placeholder="Original thought in English"></textarea>
 <label>Reflection — Tamil (optional)</label><textarea id="reflectionTa" placeholder="விரிவான சிந்தனை"></textarea>
 <label>Reflection — English (optional)</label><textarea id="reflectionEn" placeholder="Expand on the thought"></textarea>
+ <div class="card"><h3>Media for this reflection</h3>
+  <label>Choose image from phone gallery</label><input id="reflectionImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+  <label>Image caption (optional)</label><input id="reflectionImageCaption" placeholder="A short caption">
+  <div class="actions"><button type="button" id="reflectionImageTa">Upload & insert in Tamil</button><button type="button" id="reflectionImageEn">Upload & insert in English</button></div>
+  <label>YouTube video URL</label><input id="reflectionYoutubeUrl" type="url" inputmode="url" placeholder="Paste a YouTube link">
+  <label>Video caption (optional)</label><input id="reflectionYoutubeCaption" placeholder="A short caption">
+  <div class="actions"><button type="button" id="reflectionVideoTa">Insert video in Tamil</button><button type="button" id="reflectionVideoEn">Insert video in English</button></div>
+  <p class="hint">Place the cursor in the expanded reflection text where the media should appear.</p>
+ </div>
 <div class="actions"><button class="primary" id="reflectionDraft">Save draft</button><button id="reflectionPublish">Publish</button><button id="reflectionCancel">Cancel</button></div>
 <div id="reflectionMsg" class="notice hidden" role="status"></div>
 </div>
@@ -66,6 +75,12 @@ textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:
 <label>Video caption (optional)</label><input id="youtubeCaption" placeholder="A short caption for the video">
 <div class="actions"><button type="button" id="insertVideoTa">Insert into Tamil at cursor</button><button type="button" id="insertVideoEn">Insert into English at cursor</button></div>
 <p class="hint">Place the cursor in the story text where the video should appear, then insert it. You can use the same link in both language versions.</p>
+ <div class="card"><h3>Upload image from phone gallery</h3>
+  <label>Choose image</label><input id="storyImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+  <label>Image caption (optional)</label><input id="storyImageCaption" placeholder="A short caption">
+  <div class="actions"><button type="button" id="storyImageTa">Upload & insert in Tamil</button><button type="button" id="storyImageEn">Upload & insert in English</button></div>
+  <p class="hint">Place the cursor in the story text where the image should appear. Existing Story 001 images remain unchanged.</p>
+ </div>
 <div class="actions"><button class="primary" id="saveDraft">Save draft</button><button id="publish">Publish</button><button id="cancel">Cancel</button></div>
 
 <div id="editorMsg" class="notice hidden" role="status"></div>
@@ -137,6 +152,40 @@ function insertYouTube(target){
 }
 $('insertVideoTa').onclick=()=>insertYouTube('ta');
 $('insertVideoEn').onclick=()=>insertYouTube('en');
+function insertMarker(targetId,marker){
+ const field=$(targetId),start=field.selectionStart??field.value.length,end=field.selectionEnd??start;
+ const before=field.value.slice(0,start),after=field.value.slice(end);
+ const prefix=before&&!before.endsWith('\\n\\n')?'\\n\\n':'';
+ const suffix=after&&!after.startsWith('\\n\\n')?'\\n\\n':'';
+ field.setRangeText(prefix+marker+suffix,start,end,'end');field.focus();
+}
+async function uploadAndInsert(targetId,fileInputId,captionId,messageId){
+ const file=$(fileInputId).files?.[0];
+ if(!file){msg(messageId,'Choose an image from your phone gallery first.');return}
+ if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){msg(messageId,'Please choose a JPG, PNG, WebP or GIF image.');return}
+ if(file.size>8*1024*1024){msg(messageId,'Image must be 8 MB or smaller.');return}
+ const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[file.type];
+ const path='uploads/'+crypto.randomUUID()+'.'+ext;
+ msg(messageId,'Uploading image…');
+ const {data,error}=await db.storage.from('sooriyan-media').upload(path,file,{contentType:file.type,cacheControl:'31536000',upsert:false});
+ if(error){msg(messageId,'Upload failed: '+error.message);return}
+ const {data:{publicUrl}}=db.storage.from('sooriyan-media').getPublicUrl(data.path);
+ const caption=$(captionId).value.trim().replace(/[\\r\\n\\]]/g,' ');
+ insertMarker(targetId,'[[IMAGE:'+publicUrl+(caption?'|'+caption:'')+']]');
+ $(fileInputId).value='';msg(messageId,'Image uploaded and inserted at the cursor.');
+}
+function insertReflectionYouTube(targetId){
+ const id=getYouTubeId($('reflectionYoutubeUrl').value);
+ if(!id){msg('reflectionMsg','Please paste a valid YouTube video URL.');return}
+ const caption=$('reflectionYoutubeCaption').value.trim().replace(/[\\r\\n\\]]/g,' ');
+ insertMarker(targetId,'[[YOUTUBE:'+id+(caption?'|'+caption:'')+']]');hide('reflectionMsg');
+}
+$('storyImageTa').onclick=()=>uploadAndInsert('ta','storyImage','storyImageCaption','editorMsg');
+$('storyImageEn').onclick=()=>uploadAndInsert('en','storyImage','storyImageCaption','editorMsg');
+$('reflectionImageTa').onclick=()=>uploadAndInsert('reflectionTa','reflectionImage','reflectionImageCaption','reflectionMsg');
+$('reflectionImageEn').onclick=()=>uploadAndInsert('reflectionEn','reflectionImage','reflectionImageCaption','reflectionMsg');
+$('reflectionVideoTa').onclick=()=>insertReflectionYouTube('reflectionTa');
+$('reflectionVideoEn').onclick=()=>insertReflectionYouTube('reflectionEn');
 function openEditor(s={}){
  $('editor').classList.remove('hidden');$('editorTitle').textContent=s.id?'Edit story':'New story';
  $('storyId').value=s.id||'';$('number').value=s.story_number??'';$('slug').value=s.slug||'';
