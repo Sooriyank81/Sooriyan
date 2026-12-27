@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>SOORIYAN · Author Panel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{--bg:#090909;--panel:#14110c;--gold:#c8a45e;--gold2:#e8c986;--cream:#eee7d9;--muted:#a8a095;--line:#44351f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#241b10,#090909 55%);color:var(--cream);font:15px 'DM Sans',Arial,sans-serif;min-height:100vh}
+.wrap{width:min(940px,calc(100% - 30px));margin:auto;padding:28px 0 70px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;padding:8px 0 20px;margin-bottom:30px}
+.brand{font:600 28px 'Cormorant Garamond',serif;letter-spacing:4px;color:var(--gold2)}.brand small{display:block;font:9px 'DM Sans';letter-spacing:2px;color:#b9ad98}
+a{color:var(--gold2);text-decoration:none}.btn,button{border:1px solid #8c6b35;background:#17120b;color:var(--gold2);padding:10px 15px;border-radius:8px;font:600 13px 'DM Sans';cursor:pointer}
+.btn.primary,button.primary{background:var(--gold);color:#17120a;border-color:var(--gold)}button.danger{border-color:#7a3931;color:#efb5a8}
+.card{background:#12100d;border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;box-shadow:0 15px 45px #0005}
+h1,h2{font-family:'Cormorant Garamond',serif;font-weight:600}h1{font-size:42px;margin:0 0 5px}h2{font-size:28px;margin:0 0 15px;color:var(--gold2)}
+.muted,.hint{color:var(--muted);font-size:13px}.hidden{display:none!important}
+label{display:block;font-size:12px;color:#d8c49c;margin:15px 0 6px}
+input,textarea{width:100%;background:#090807;border:1px solid #55452d;border-radius:8px;padding:12px;color:var(--cream);font:14px 'DM Sans';outline:none}
+textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:focus{border-color:var(--gold)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.story{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #ffffff15;padding:14px 0}.story:last-child{border:0}
+.status{font-size:11px;color:#b8d9a9;border:1px solid #49603c;border-radius:20px;padding:4px 8px}.status.draft{color:#d5b87a;border-color:#6d552d}
+.notice{padding:12px;border:1px solid #66502d;border-radius:8px;color:#e5d1a5;background:#21190e;margin-top:14px;font-size:13px}
+@media(max-width:600px){h1{font-size:35px}.card{padding:17px}.story{align-items:flex-start;flex-direction:column}.story .row{width:100%}}
+</style>
+</head>
+<body><div class="wrap">
+<header><a class="brand" href="index.html">SOORIYAN<small>PRIVATE AUTHOR PANEL</small></a><button id="logout" class="hidden">Sign out</button></header>
+<section id="login" class="card">
+<div class="muted">SECURE AUTHOR ACCESS</div><h1>Welcome back.</h1>
+<p class="muted">Sign in with a one-time code sent to your registered email.</p>
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="Your author email">
+<div class="actions"><button class="primary" id="send">Send OTP</button></div>
+<div id="otpArea" class="hidden">
+<label for="otp">Six-digit OTP</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+<div class="actions"><button class="primary" id="verify">Verify and sign in</button></div>
+</div><div id="loginMsg" class="notice hidden" role="status"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="row"><div><div class="muted">SOORIYAN · CONTENT MANAGEMENT</div><h1>Author Dashboard</h1><p class="muted">Only your admin account can manage stories.</p></div><button class="primary" id="newStory">+ New story</button></div>
+<div class="card"><h2>Your stories</h2><div id="storiesList" class="muted">Loading stories…</div></div>
+<div id="editor" class="card hidden">
+<h2 id="editorTitle">New story</h2><input id="storyId" type="hidden">
+<div class="row"><div><label>Story number</label><input id="number" type="number" min="1" placeholder="1"></div><div><label>URL slug</label><input id="slug" placeholder="an-unwritten-love-letter"></div></div>
+<label>Title</label><input id="title" placeholder="Story title">
+<label>Subtitle</label><input id="subtitle" placeholder="Optional subtitle">
+<label>Author</label><input id="author" value="Sooriyan">
+<label>Tamil story content</label><textarea id="ta" placeholder="Tamil story text. Separate paragraphs with a blank line."></textarea>
+<label>English story content</label><textarea id="en" placeholder="English story text. Separate paragraphs with a blank line."></textarea>
+<div class="actions"><button class="primary" id="saveDraft">Save draft</button><button id="publish">Publish</button><button id="cancel">Cancel</button></div>
+<p class="hint">This editor stores text content in the existing stories table. Inline media/video editor integration is a separate next step.</p>
+<div id="editorMsg" class="notice hidden" role="status"></div>
+</div>
+</section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://vxdewhhbptsuycvxtugp.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tIu_36bdDT-ejbjeasBvJA_dYvJyurb';
+const ADMIN_EMAIL='trajk2181@gmail.com';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+function msg(id,text){$(id).textContent=text;$(id).classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+function isAdmin(user){return !!user && (user.email||'').toLowerCase()===ADMIN_EMAIL}
+async function refresh(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!isAdmin(user)){showLogin();return}
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');
+ await loadStories();
+}
+function showLogin(){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden')}
+$('send').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase();
+ if(email!==ADMIN_EMAIL){msg('loginMsg','This email is not authorised for the SOORIYAN author panel.');return}
+ const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+ if(error){msg('loginMsg',error.message);return}
+ $('otpArea').classList.remove('hidden');msg('loginMsg','OTP sent. Check your inbox and enter the six-digit code.');
+};
+$('verify').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase(),token=$('otp').value.trim();
+ if(!/^\d{6}$/.test(token)){msg('loginMsg','Enter the six-digit OTP.');return}
+ const {data,error}=await db.auth.verifyOtp({email,token,type:'email'});
+ if(error){msg('loginMsg',error.message);return}
+ if(!isAdmin(data.user)){await db.auth.signOut();msg('loginMsg','This account does not have author access.');return}
+ await refresh();
+};
+$('logout').onclick=async()=>{await db.auth.signOut();showLogin()};
+$('newStory').onclick=()=>openEditor();
+$('cancel').onclick=()=>hide('editor');
+function openEditor(s={}){
+ $('editor').classList.remove('hidden');$('editorTitle').textContent=s.id?'Edit story':'New story';
+ $('storyId').value=s.id||'';$('number').value=s.story_number??'';$('slug').value=s.slug||'';
+ $('title').value=s.title||'';$('subtitle').value=s.subtitle||'';$('author').value=s.author||'Sooriyan';
+ $('ta').value=s.content_ta||'';$('en').value=s.content_en||'';hide('editorMsg');
+ $('editor').scrollIntoView({behavior:'smooth'});
+}
+async function loadStories(){
+ const {data,error}=await db.from('stories').select('*').order('story_number',{ascending:true});
+ if(error){$('storiesList').textContent='Could not load stories: '+error.message;return}
+ if(!data.length){$('storiesList').textContent='No stories in the database yet. Create your first story below.';return}
+ $('storiesList').innerHTML='';
+ data.forEach(s=>{
+  const item=document.createElement('div');item.className='story';
+  const left=document.createElement('div');const title=document.createElement('strong');
+  title.textContent='STORY '+String(s.story_number).padStart(3,'0')+' · '+s.title;
+  const state=document.createElement('span');state.className='status'+(s.is_published?'':' draft');state.textContent=s.is_published?'Published':'Draft';
+  left.append(title,document.createTextNode(' '),state);
+  const controls=document.createElement('div');controls.className='row';
+  const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>openEditor(s);
+  const toggle=document.createElement('button');toggle.textContent=s.is_published?'Unpublish':'Publish';
+  toggle.onclick=async()=>{const {error}=await db.from('stories').update({is_published:!s.is_published,published_at:!s.is_published?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',s.id);if(error)alert(error.message);else loadStories()};
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Permanently delete “'+s.title+'”?'))return;const {error}=await db.from('stories').delete().eq('id',s.id);if(error)alert(error.message);else loadStories()};
+  controls.append(edit,toggle,del);item.append(left,controls);$('storiesList').append(item);
+ });
+}
+async function save(published){
+ const story={story_number:Number($('number').value),slug:$('slug').value.trim(),title:$('title').value.trim(),subtitle:$('subtitle').value.trim()||null,author:$('author').value.trim()||'Sooriyan',content_ta:$('ta').value,content_en:$('en').value,is_published:published,published_at:published?new Date().toISOString():null,updated_at:new Date().toISOString()};
+ if(!story.story_number||!story.slug||!story.title||!story.content_ta||!story.content_en){msg('editorMsg','Please fill story number, slug, title and both language versions.');return}
+ const id=$('storyId').value;let result;
+ if(id)result=await db.from('stories').update(story).eq('id',id);
+ else result=await db.from('stories').insert(story);
+ if(result.error){msg('editorMsg',result.error.message);return}
+ hide('editor');await loadStories();
+}
+$('saveDraft').onclick=()=>save(false);$('publish').onclick=()=>save(true);
+db.auth.onAuthStateChange((_event,session)=>{if(!session)showLogin()});
+refresh();
+</script>
+</body></html>

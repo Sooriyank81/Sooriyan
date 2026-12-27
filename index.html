@@ -106,7 +106,7 @@ function toggleMobileNav(){document.getElementById('mainNav').classList.toggle('
 function openTamilStory(){document.getElementById('mainNav').classList.remove('mobile-open');current='ta';openReader()}
 function openEnglishStory(){document.getElementById('mainNav').classList.remove('mobile-open');current='en';openReader()}
 function showThoughts(){showHome();const el=document.getElementById('thoughts');el.style.display='block';el.scrollIntoView({behavior:'smooth'})}
-function showAuthorNotice(e){e.preventDefault();alert('Author Panel is coming soon. Secure sign-in and publishing tools are being prepared.')}
+function showAuthorNotice(e){e.preventDefault();window.location.href='admin.html'}
 function showAboutNotice(e){e.preventDefault();document.getElementById('about').scrollIntoView({behavior:'smooth'})}
 
 </script>
