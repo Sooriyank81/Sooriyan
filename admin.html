@@ -39,8 +39,21 @@ textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:
 </div><div id="loginMsg" class="notice hidden" role="status"></div>
 </section>
 <section id="dashboard" class="hidden">
-<div class="row"><div><div class="muted">SOORIYAN · CONTENT MANAGEMENT</div><h1>Author Dashboard</h1><p class="muted">Only your admin account can manage stories.</p></div><button class="primary" id="newStory">+ New story</button></div>
+<div class="row"><div><div class="muted">SOORIYAN · CONTENT MANAGEMENT</div><h1>Author Dashboard</h1><p class="muted">Manage stories and reflections separately.</p></div><div class="actions"><button class="primary" id="newStory">+ New story</button><button id="newReflection">+ New reflection</button></div></div>
 <div class="card"><h2>Your stories</h2><div id="storiesList" class="muted">Loading stories…</div></div>
+<div class="card"><h2>Your thoughts & reflections</h2><div id="reflectionsList" class="muted">Loading reflections…</div></div>
+<div id="reflectionEditor" class="card hidden">
+<h2 id="reflectionEditorTitle">New reflection</h2><input id="reflectionId" type="hidden">
+<div class="row"><div><label>Reflection number</label><input id="reflectionNumber" type="number" min="1" placeholder="1"></div><div><label>URL slug</label><input id="reflectionSlug" placeholder="do-it-with-love"></div></div>
+<label>Title</label><input id="reflectionTitle" placeholder="Reflection title">
+<label>Category</label><input id="reflectionCategory" placeholder="Life, Love, Relationships…">
+<label>Original thought — Tamil</label><textarea id="thoughtTa" placeholder="தமிழ் சிந்தனை"></textarea>
+<label>Original thought — English</label><textarea id="thoughtEn" placeholder="Original thought in English"></textarea>
+<label>Reflection — Tamil (optional)</label><textarea id="reflectionTa" placeholder="விரிவான சிந்தனை"></textarea>
+<label>Reflection — English (optional)</label><textarea id="reflectionEn" placeholder="Expand on the thought"></textarea>
+<div class="actions"><button class="primary" id="reflectionDraft">Save draft</button><button id="reflectionPublish">Publish</button><button id="reflectionCancel">Cancel</button></div>
+<div id="reflectionMsg" class="notice hidden" role="status"></div>
+</div>
 <div id="editor" class="card hidden">
 <h2 id="editorTitle">New story</h2><input id="storyId" type="hidden">
 <div class="row"><div><label>Story number</label><input id="number" type="number" min="1" placeholder="1"></div><div><label>URL slug</label><input id="slug" placeholder="an-unwritten-love-letter"></div></div>
@@ -73,7 +86,7 @@ async function refresh(){
  const {data:{user}}=await db.auth.getUser();
  if(!isAdmin(user)){showLogin();return}
  $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');
- await loadStories();
+ await loadStories(); await loadReflections();
 }
 function showLogin(){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden')}
 $('send').onclick=async()=>{
@@ -93,6 +106,10 @@ $('verify').onclick=async()=>{
 };
 $('logout').onclick=async()=>{await db.auth.signOut();showLogin()};
 $('newStory').onclick=()=>openEditor();
+$('newReflection').onclick=()=>openReflectionEditor();
+$('reflectionCancel').onclick=()=>hide('reflectionEditor');
+$('reflectionDraft').onclick=()=>saveReflection(false);
+$('reflectionPublish').onclick=()=>saveReflection(true);
 $('cancel').onclick=()=>hide('editor');
 function getYouTubeId(value){
  try{
@@ -145,6 +162,44 @@ async function loadStories(){
   const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Permanently delete “'+s.title+'”?'))return;const {error}=await db.from('stories').delete().eq('id',s.id);if(error)alert(error.message);else loadStories()};
   controls.append(edit,toggle,del);item.append(left,controls);$('storiesList').append(item);
  });
+}
+function openReflectionEditor(r={}){
+ $('reflectionEditor').classList.remove('hidden');
+ $('reflectionEditorTitle').textContent=r.id?'Edit reflection':'New reflection';
+ $('reflectionId').value=r.id||'';$('reflectionNumber').value=r.reflection_number??'';
+ $('reflectionSlug').value=r.slug||'';$('reflectionTitle').value=r.title||'';
+ $('reflectionCategory').value=r.category||'';
+ $('thoughtTa').value=r.thought_ta||'';$('thoughtEn').value=r.thought_en||'';
+ $('reflectionTa').value=r.content_ta||'';$('reflectionEn').value=r.content_en||'';
+ hide('reflectionMsg');$('reflectionEditor').scrollIntoView({behavior:'smooth'});
+}
+async function loadReflections(){
+ const {data,error}=await db.from('reflections').select('*').order('reflection_number',{ascending:true});
+ if(error){$('reflectionsList').textContent='Could not load reflections: '+error.message;return}
+ if(!data.length){$('reflectionsList').textContent='No reflections yet. Create your first reflection.';return}
+ $('reflectionsList').innerHTML='';
+ data.forEach(r=>{
+  const item=document.createElement('div');item.className='story';
+  const left=document.createElement('div');const title=document.createElement('strong');
+  title.textContent='REFLECTION '+String(r.reflection_number).padStart(3,'0')+' · '+r.title;
+  const state=document.createElement('span');state.className='status'+(r.is_published?'':' draft');state.textContent=r.is_published?'Published':'Draft';
+  left.append(title,document.createTextNode(' '),state);
+  const controls=document.createElement('div');controls.className='row';
+  const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>openReflectionEditor(r);
+  const toggle=document.createElement('button');toggle.textContent=r.is_published?'Unpublish':'Publish';
+  toggle.onclick=async()=>{const {error}=await db.from('reflections').update({is_published:!r.is_published,published_at:!r.is_published?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',r.id);if(error)alert(error.message);else loadReflections()};
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Permanently delete “'+r.title+'”?'))return;const {error}=await db.from('reflections').delete().eq('id',r.id);if(error)alert(error.message);else loadReflections()};
+  controls.append(edit,toggle,del);item.append(left,controls);$('reflectionsList').append(item);
+ });
+}
+async function saveReflection(published){
+ const item={reflection_number:Number($('reflectionNumber').value),slug:$('reflectionSlug').value.trim(),title:$('reflectionTitle').value.trim(),category:$('reflectionCategory').value.trim()||null,thought_ta:$('thoughtTa').value.trim(),thought_en:$('thoughtEn').value.trim(),content_ta:$('reflectionTa').value,content_en:$('reflectionEn').value,author:'Sooriyan',is_published:published,published_at:published?new Date().toISOString():null,updated_at:new Date().toISOString()};
+ if(!item.reflection_number||!item.slug||!item.title||!item.thought_ta||!item.thought_en){msg('reflectionMsg','Please fill reflection number, slug, title and both original thoughts.');return}
+ const id=$('reflectionId').value;let result;
+ if(id)result=await db.from('reflections').update(item).eq('id',id);
+ else result=await db.from('reflections').insert(item);
+ if(result.error){msg('reflectionMsg',result.error.message);return}
+ hide('reflectionEditor');await loadReflections();
 }
 async function save(published){
  const story={story_number:Number($('number').value),slug:$('slug').value.trim(),title:$('title').value.trim(),subtitle:$('subtitle').value.trim()||null,author:$('author').value.trim()||'Sooriyan',content_ta:$('ta').value,content_en:$('en').value,is_published:published,published_at:published?new Date().toISOString():null,updated_at:new Date().toISOString()};
