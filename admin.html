@@ -41,6 +41,7 @@ textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:
 <section id="dashboard" class="hidden">
 <div class="row"><div><div class="muted">SOORIYAN · CONTENT MANAGEMENT</div><h1>Author Dashboard</h1><p class="muted">Manage stories and reflections separately.</p></div><div class="actions"><button class="primary" id="newStory">+ New story</button><button id="newReflection">+ New reflection</button></div></div>
 <div class="card"><h2>Your stories</h2><div id="storiesList" class="muted">Loading stories…</div></div>
+<div class="card"><h2>Reader comments · Approval queue</h2><div id="commentsList" class="muted">Loading comments…</div></div>
 <div class="card"><h2>Your thoughts & reflections</h2><div id="reflectionsList" class="muted">Loading reflections…</div></div>
 <div id="reflectionEditor" class="card hidden">
 <h2 id="reflectionEditorTitle">New reflection</h2><input id="reflectionId" type="hidden">
@@ -101,7 +102,7 @@ async function refresh(){
  const {data:{user}}=await db.auth.getUser();
  if(!isAdmin(user)){showLogin();return}
  $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('logout').classList.remove('hidden');
- await loadStories(); await loadReflections();
+ await loadStories(); await loadReflections(); await loadComments();
 }
 function showLogin(){$('login').classList.remove('hidden');$('dashboard').classList.add('hidden');$('logout').classList.add('hidden')}
 $('send').onclick=async()=>{
@@ -193,6 +194,25 @@ function openEditor(s={}){
  $('ta').value=s.content_ta||'';$('en').value=s.content_en||'';$('youtubeUrl').value='';$('youtubeCaption').value='';hide('editorMsg');
  $('editor').scrollIntoView({behavior:'smooth'});
 }
+
+async function loadComments(){
+ const {data,error}=await db.from('content_comments').select('*').order('created_at',{ascending:false}).limit(200);
+ const root=$('commentsList');if(error){root.textContent='Could not load comments: '+error.message;return}
+ const pending=(data||[]).filter(c=>c.status==='pending');root.innerHTML='';
+ if(!pending.length){root.textContent='No comments waiting for approval.';return}
+ pending.forEach(c=>{
+  const item=document.createElement('div');item.className='story';
+  const info=document.createElement('div');const name=document.createElement('strong');name.textContent=c.reader_name+' · '+c.target_type;
+  const body=document.createElement('p');body.className='muted';body.textContent=c.comment_text;
+  info.append(name,body);
+  const controls=document.createElement('div');controls.className='row';
+  const approve=document.createElement('button');approve.className='primary';approve.textContent='Approve';approve.onclick=async()=>{const {error}=await db.from('content_comments').update({status:'approved'}).eq('id',c.id);if(error)alert(error.message);else loadComments()};
+  const reject=document.createElement('button');reject.textContent='Reject';reject.onclick=async()=>{const {error}=await db.from('content_comments').update({status:'rejected'}).eq('id',c.id);if(error)alert(error.message);else loadComments()};
+  const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this comment?'))return;const {error}=await db.from('content_comments').delete().eq('id',c.id);if(error)alert(error.message);else loadComments()};
+  controls.append(approve,reject,del);item.append(info,controls);root.append(item);
+ });
+}
+
 async function loadStories(){
  const {data,error}=await db.from('stories').select('*').order('story_number',{ascending:true});
  if(error){$('storiesList').textContent='Could not load stories: '+error.message;return}
