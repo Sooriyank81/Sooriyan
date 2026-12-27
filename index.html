@@ -72,6 +72,13 @@
  .featured-section{padding-top:35px;padding-bottom:25px}.featured-section .section-head>div:first-child:before,.featured-section .section-head>div:first-child:after{width:36px}.featured-section .section-head h2{font-size:25px}.featured{grid-template-columns:1fr}.featured-art,.featured-art img{min-height:210px;height:210px}.featured-copy{padding:24px 20px}.featured-copy h3{font-size:39px}.featured-copy p{font-size:12px}.about-banner{grid-template-columns:1fr;min-height:230px;padding:26px 18px}.about-banner .about-prop{display:none}.about-banner h2{font-size:30px}.about-banner p{font-size:11px}
 }
 
+.thoughts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.reflection-card{background:linear-gradient(135deg,#17130d,#0e0d0b);border:1px solid #5a4528;border-radius:14px;padding:26px}
+.reflection-card h3{font:600 30px/1.08 var(--serif);color:#f1e8d9;margin:14px 0 8px}
+.reflection-card p{color:#c2b8a8;font:italic 19px/1.5 var(--serif)}
+.reflection-category{color:var(--gold);font-size:10px;letter-spacing:2px;text-transform:uppercase}
+#reflectionReader .story-body h3{font:italic 28px var(--serif);color:var(--gold2);margin:36px 0 12px}
+@media(max-width:760px){.thoughts-grid{grid-template-columns:1fr}.reflection-card{padding:22px}}
 </style>
 </head>
 <body>
@@ -86,7 +93,12 @@
 </section>
 <section class="section wrap featured-section" id="stories"><div class="section-head"><div><h2>Featured Story</h2></div></div><article class="featured"><div class="featured-art"><img src="assets/1000475833.webp" alt="School friends gathered near a shop after school" loading="lazy"></div><div class="featured-copy"><div class="story-no">STORY 001 · WRITTEN BY SOORIYAN</div><h3>An <em>Unwritten</em><br>Love Letter</h3><p>A first crush. A school-day glance. A bicycle ride, a telephone call, and a goodbye that never got spoken. A letter to the one who remained a memory.</p><div class="meta"><span>◷ &nbsp; 8 min read</span><span>▧ &nbsp; With images</span><span>தமிழ் · English</span></div><a class="text-link" href="#read" onclick="openReader()">Read Now &nbsp; →</a></div></article></section>
 <section class="section wrap" id="about"><div class="about-banner"><div class="about-prop">✦ &nbsp; STORIES</div><div class="about-copy"><h2>About Sooriyan</h2><p>A storyteller who explores people, places, time, relationships and the many shades of life through words.</p><a class="text-link" href="#about" onclick="showAboutNotice(event)">Know More &nbsp; →</a></div><div class="about-prop">✎ &nbsp; WORDS</div></div></section>
-<section id="thoughts" class="wrap" style="display:none;padding:30px 0;color:#cdbb96;text-align:center">Thoughts & Reflections — coming soon.</section>
+<section id="thoughts" class="section wrap" style="display:none">
+ <div class="section-head"><div><div class="kicker">SOORIYAN · WORDS TO REFLECT ON</div><h2>Thoughts & Reflections</h2></div></div>
+ <p style="color:#aaa095;margin-top:-10px">Small thoughts. Deeper meanings. Reflections that stay.</p>
+ <div id="thoughtsList" class="thoughts-grid"><p style="color:#aaa095">Loading reflections…</p></div>
+</section>
+<section id="reflectionReader" class="reader"><div class="wrap"><div class="reader-head"><div class="eyebrow" id="reflectionKicker">SOORIYAN · REFLECTION</div><h1 id="reflectionHeading"></h1><h2 id="reflectionCategoryLabel"></h2><div class="byline">Written by Sooriyan</div></div><article class="story-body" id="reflectionBody"></article><a class="back" href="#thoughts" onclick="closeReflection()">← Back to reflections</a></div></section>
 </main>
 <section id="reader" class="reader"><div class="wrap"><div class="reader-head"><div class="eyebrow">SOORIYAN · STORY 001</div><h1>An Unwritten<br>Love Letter</h1><h2>An Untold Love Story</h2><div class="byline">Written by Sooriyan</div><div class="reader-tools"><button class="tool" onclick="toggleLang()" id="readerLang">Read in English</button><button class="tool" onclick="changeSize(-1)">A−</button><button class="tool" onclick="changeSize(1)">A+</button></div></div><article class="story-body tamil" id="storyText"></article><a class="back" href="#home" onclick="showHome()">← Back to stories</a><div class="reader-note">© SOORIYAN · STORY 001 · ALL RIGHTS RESERVED</div></div></section>
 <footer class="footer"><div class="wrap"><span>© 2026 SOORIYAN</span><span>Every story deserves to be told.</span></div></footer>
@@ -160,7 +172,44 @@ function toggleLang(){current=current==='ta'?'en':'ta';render()}function changeS
 function toggleMobileNav(){document.getElementById('mainNav').classList.toggle('mobile-open')}
 function openTamilStory(){document.getElementById('mainNav').classList.remove('mobile-open');current='ta';openReader()}
 function openEnglishStory(){document.getElementById('mainNav').classList.remove('mobile-open');current='en';openReader()}
-function showThoughts(){showHome();const el=document.getElementById('thoughts');el.style.display='block';el.scrollIntoView({behavior:'smooth'})}
+async function loadThoughts(){
+ const root=document.getElementById('thoughtsList');
+ try{
+  const res=await fetch(SUPABASE_URL+'/rest/v1/reflections?select=*&is_published=eq.true&order=reflection_number.asc',{headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY}});
+  if(!res.ok)throw new Error('Could not load reflections');
+  const rows=await res.json();root.innerHTML='';
+  if(!rows.length){root.innerHTML='<p style="color:#aaa095">New reflections will appear here soon.</p>';return}
+  rows.forEach(r=>{
+   const card=document.createElement('article');card.className='reflection-card';
+   const no=document.createElement('div');no.className='story-no';no.textContent='REFLECTION '+String(r.reflection_number).padStart(3,'0');
+   const title=document.createElement('h3');title.textContent=r.title;
+   const cat=document.createElement('div');cat.className='reflection-category';cat.textContent=r.category||'Thoughts';
+   const quote=document.createElement('p');quote.textContent=r.thought_en;
+   const link=document.createElement('a');link.className='text-link';link.href='#reflection';link.textContent='Read Reflection →';link.onclick=(e)=>{e.preventDefault();openReflection(r)};
+   card.append(no,title,cat,quote,link);root.append(card);
+  });
+ }catch(e){root.textContent='Reflections are temporarily unavailable.';console.warn(e)}
+}
+function showThoughts(){showHome();const el=document.getElementById('thoughts');el.style.display='block';loadThoughts();el.scrollIntoView({behavior:'smooth'})}
+function addReflectionParagraphs(root,text){
+ String(text||'').split(/\\n\\s*\\n/).filter(Boolean).forEach(p=>{const el=document.createElement('p');el.textContent=p;root.append(el)});
+}
+function openReflection(r){
+ document.getElementById('home').classList.add('hidden');
+ document.getElementById('reflectionReader').classList.add('active');
+ document.getElementById('reflectionKicker').textContent='SOORIYAN · REFLECTION '+String(r.reflection_number).padStart(3,'0');
+ document.getElementById('reflectionHeading').textContent=r.title;
+ document.getElementById('reflectionCategoryLabel').textContent=r.category||'';
+ const body=document.getElementById('reflectionBody');body.innerHTML='';
+ const ta=document.createElement('h3');ta.textContent='தமிழ்';body.append(ta);
+ const thoughtTa=document.createElement('p');thoughtTa.textContent=r.thought_ta;body.append(thoughtTa);
+ addReflectionParagraphs(body,r.content_ta);
+ const en=document.createElement('h3');en.textContent='English';body.append(en);
+ const thoughtEn=document.createElement('p');thoughtEn.textContent=r.thought_en;body.append(thoughtEn);
+ addReflectionParagraphs(body,r.content_en);
+ window.scrollTo(0,0);
+}
+function closeReflection(){document.getElementById('reflectionReader').classList.remove('active');document.getElementById('home').classList.remove('hidden');showThoughts()}
 function showAuthorNotice(e){e.preventDefault();window.location.href='admin.html'}
 function showAboutNotice(e){e.preventDefault();document.getElementById('about').scrollIntoView({behavior:'smooth'})}
 
