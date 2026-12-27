@@ -1,10 +1,19 @@
 SOORIYAN — STORY 001 WEBSITE
 
+Updated homepage package
+
 Included
-- index.html: responsive bilingual literary portfolio and story reader
-- assets/: 12 optimized WebP illustrations used inline through Story 001
-- Tamil / English reading toggle and font-size controls
+- Responsive black and antique-gold homepage
+- Animated typewriter hero (assets/sooriyan-hero.gif)
+- Writer · Storyteller brand identity (Filmmaker removed)
+- Stories, Tamil Stories, English Stories and Thoughts sections
+- Story 001: An Unwritten Love Letter, Tamil and English reader
+- 12 inline story illustrations
 
-This is the public static front-end. It does not yet include an author login, secure story editor, database-backed publishing, or media upload dashboard. Those require the Supabase Auth, database, Storage, and row-level security setup.
+Deployment
+- Upload index.html, README.txt and the complete assets folder to the root of the Sooriyan GitHub repository.
+- Keep the assets folder name unchanged.
+- Vercel should deploy the connected main branch after the GitHub commit.
 
-Deployment target: existing Vercel project `sooriyan` (team `sooriyan1`).
+Current scope
+This is a static front-end. The Author Panel is a coming-soon notice; secure login, story database, media storage, publishing workflow and contact backend are not yet implemented.
