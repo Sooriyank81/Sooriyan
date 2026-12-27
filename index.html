@@ -192,7 +192,27 @@ async function loadThoughts(){
 }
 function showThoughts(){showHome();const el=document.getElementById('thoughts');el.style.display='block';loadThoughts();el.scrollIntoView({behavior:'smooth'})}
 function addReflectionParagraphs(root,text){
- String(text||'').split(/\\n\\s*\\n/).filter(Boolean).forEach(p=>{const el=document.createElement('p');el.textContent=p;root.append(el)});
+ const blocks=String(text||'').replace(/\r\n/g,'\n').split(/\n\s*\n/);
+ blocks.forEach(block=>{
+  const value=block.trim();if(!value)return;
+  const marker=value.match(/^\[\[(IMAGE|YOUTUBE|BREAK)(?::([\s\S]*?))?\]\]$/);
+  if(marker){
+   const type=marker[1],payload=marker[2]||'';
+   if(type==='IMAGE'){
+    const divider=payload.indexOf('|'),src=(divider<0?payload:payload.slice(0,divider)).trim(),caption=divider<0?'':payload.slice(divider+1).trim();
+    if(!/^https:\/\//i.test(src))return;
+    const figure=document.createElement('figure');figure.className='story-image';
+    const img=document.createElement('img');img.src=src;img.alt=caption;img.loading='lazy';img.onerror=()=>figure.remove();figure.append(img);
+    if(caption){const cap=document.createElement('figcaption');cap.textContent=caption;figure.append(cap)}root.append(figure);
+   }else if(type==='YOUTUBE'){
+    const parts=payload.split('|'),id=(parts.shift()||'').trim(),caption=parts.join('|').trim();
+    if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;
+    const figure=document.createElement('figure');figure.className='story-video';
+    const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+id;frame.title=caption||'YouTube video';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;figure.append(frame);
+    if(caption){const cap=document.createElement('figcaption');cap.textContent=caption;figure.append(cap)}root.append(figure);
+   }else{const divider=document.createElement('div');divider.className='break';root.append(divider)}
+  }else{const p=document.createElement('p');p.textContent=value;root.append(p)}
+ });
 }
 function openReflection(r){
  document.getElementById('home').classList.add('hidden');
