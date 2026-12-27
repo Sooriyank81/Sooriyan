@@ -110,7 +110,8 @@ function parseStoryContent(raw){
   const marker=value.match(/^\[\[(IMAGE|YOUTUBE|BREAK|END|SIGN)(?::([\s\S]*?))?\]\]$/);
   if(marker){
    const type=marker[1],payload=marker[2]||'';
-   if(type==='YOUTUBE'){const parts=payload.split('|');const id=(parts.shift()||'').trim();const caption=parts.join('|').trim();if(/^[A-Za-z0-9_-]{11}$/.test(id))items.push(['video',id,caption]);continue}\n   if(type==='BREAK'){items.push(['break']);continue}
+   if(type==='YOUTUBE'){const parts=payload.split('|');const id=(parts.shift()||'').trim();const caption=parts.join('|').trim();if(/^[A-Za-z0-9_-]{11}$/.test(id))items.push(['video',id,caption]);continue}
+   if(type==='BREAK'){items.push(['break']);continue}
    if(type==='END'){items.push(['end',payload]);continue}
    if(type==='SIGN'){items.push(['sign',payload]);continue}
    const divider=payload.indexOf('|');
