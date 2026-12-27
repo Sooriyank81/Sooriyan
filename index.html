@@ -125,28 +125,37 @@ function parseStoryContent(raw){
  }
  return items;
 }
+let publishedStoryAvailable=false;
+function setStoryVisibility(visible){
+ const section=document.getElementById('stories');
+ if(section)section.style.display=visible?'':'none';
+ document.querySelectorAll('a[onclick="openTamilStory()"],a[onclick="openEnglishStory()"]').forEach(link=>{link.style.display=visible?'':'none'});
+}
 async function loadPublishedStory(){
  try{
-  const response=await fetch(SUPABASE_URL+'/rest/v1/stories?select=content_ta,content_en&slug=eq.an-unwritten-love-letter&is_published=eq.true&limit=1',{
-   method:'GET',
-   headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY}
-  });
-  if(!response.ok)throw new Error('Story request failed: '+response.status);
-  const rows=await response.json();
-  if(!Array.isArray(rows)||!rows.length)return;
-  const nextTamil=parseStoryContent(rows[0].content_ta);
-  const nextEnglish=parseStoryContent(rows[0].content_en);
-  if(!nextTamil.length||!nextEnglish.length)throw new Error('Published story content is empty.');
-  tamil=nextTamil;
-  english=nextEnglish;
-  if(document.getElementById('reader').classList.contains('active'))render();
- }catch(error){console.warn('SOORIYAN database story unavailable; using built-in copy.',error)}
+   const response=await fetch(SUPABASE_URL+'/rest/v1/stories?select=content_ta,content_en&slug=eq.an-unwritten-love-letter&is_published=eq.true&limit=1',{
+    method:'GET',
+    headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY}
+   });
+   if(!response.ok)throw new Error('Story request failed: '+response.status);
+   const rows=await response.json();
+   if(!Array.isArray(rows)||!rows.length){publishedStoryAvailable=false;setStoryVisibility(false);return}
+   const nextTamil=parseStoryContent(rows[0].content_ta);
+   const nextEnglish=parseStoryContent(rows[0].content_en);
+   if(!nextTamil.length||!nextEnglish.length)throw new Error('Published story content is empty.');
+   tamil=nextTamil;
+   english=nextEnglish;
+   publishedStoryAvailable=true;
+   setStoryVisibility(true);
+   if(document.getElementById('reader').classList.contains('active'))render();
+  }catch(error){publishedStoryAvailable=false;setStoryVisibility(false);console.warn('SOORIYAN published story could not be loaded.',error)}
 }
 
 let current='ta',size=18;
+setStoryVisibility(false);
 loadPublishedStory();
 function render(){const arr=current==='ta'?tamil:english;const root=document.getElementById('storyText');root.className='story-body '+(current==='ta'?'tamil':'');root.innerHTML='';arr.forEach(item=>{let el;if(item[0]==='p'){el=document.createElement('p');el.textContent=item[1];if(item[1]==='அன்புள்ள உனக்கு,'||item[1]==='Dear You,')el.className='salute'}else if(item[0]==='img'){el=document.createElement('figure');el.className='story-image';const im=document.createElement('img');im.src=images[item[1]]||item[1];im.alt=item[2];im.loading='lazy';im.onerror=()=>el.remove();const cap=document.createElement('figcaption');cap.textContent=item[2];el.append(im,cap)}else if(item[0]==='video'){el=document.createElement('figure');el.className='story-video';const frame=document.createElement('iframe');frame.src='https://www.youtube-nocookie.com/embed/'+item[1];frame.title=item[2]||'YouTube video';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;el.append(frame);if(item[2]){const cap=document.createElement('figcaption');cap.textContent=item[2];el.append(cap)}}else if(item[0]==='break'){el=document.createElement('div');el.className='break'}else if(item[0]==='end'){el=document.createElement('div');el.className='endline';el.textContent=item[1]}else{el=document.createElement('div');el.className='signature';el.textContent=item[1]}root.append(el)});root.style.fontSize=size+'px';document.getElementById('readerLang').textContent=current==='ta'?'Read in English':'தமிழில் படிக்க';document.getElementById('navLang').textContent=current==='ta'?'English':'தமிழ்'}
-function toggleLang(){current=current==='ta'?'en':'ta';render()}function changeSize(n){size=Math.max(14,Math.min(23,size+n));document.getElementById('storyText').style.fontSize=size+'px'}function openReader(){document.getElementById('home').classList.add('hidden');document.getElementById('reader').classList.add('active');render();window.scrollTo(0,0)}function showHome(){document.getElementById('reader').classList.remove('active');document.getElementById('home').classList.remove('hidden');window.scrollTo(0,0)}
+function toggleLang(){current=current==='ta'?'en':'ta';render()}function changeSize(n){size=Math.max(14,Math.min(23,size+n));document.getElementById('storyText').style.fontSize=size+'px'}function openReader(){if(!publishedStoryAvailable){showHome();return}document.getElementById('home').classList.add('hidden');document.getElementById('reader').classList.add('active');render();window.scrollTo(0,0)}function showHome(){document.getElementById('reader').classList.remove('active');document.getElementById('home').classList.remove('hidden');window.scrollTo(0,0)}
 
 function toggleMobileNav(){document.getElementById('mainNav').classList.toggle('mobile-open')}
 function openTamilStory(){document.getElementById('mainNav').classList.remove('mobile-open');current='ta';openReader()}
