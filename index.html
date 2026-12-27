@@ -242,7 +242,8 @@ async function loadThoughts(){
 }
 function showThoughts(){showHome();refreshTotalLikes();const el=document.getElementById('thoughts');el.style.display='block';loadThoughts();el.scrollIntoView({behavior:'smooth'})}
 function addReflectionParagraphs(root,text){
- const blocks=String(text||'').replace(/\r\n/g,'\n').split(/\n\s*\n/);
+ const normalized=String(text||'').replace(/\r\n/g,'\n').replace(/\\r\\n/g,'\n').replace(/\\n/g,'\n');
+ const blocks=normalized.split(/\n\s*\n/);
  blocks.forEach(block=>{
   const value=block.trim();if(!value)return;
   const marker=value.match(/^\[\[(IMAGE|YOUTUBE|BREAK)(?::([\s\S]*?))?\]\]$/);
