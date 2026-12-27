@@ -52,7 +52,13 @@ textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:
 <label>Original thought — English</label><textarea id="thoughtEn" placeholder="Original thought in English"></textarea>
 <label>Reflection — Tamil (optional)</label><textarea id="reflectionTa" placeholder="விரிவான சிந்தனை"></textarea>
 <label>Reflection — English (optional)</label><textarea id="reflectionEn" placeholder="Expand on the thought"></textarea>
- <div class="card"><h3>Media for this reflection</h3>
+ <div class="card"><h3>Images for original thought</h3>
+  <label>Choose image from phone gallery</label><input id="thoughtImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+  <label>Image caption (optional)</label><input id="thoughtImageCaption" placeholder="A short caption">
+  <div class="actions"><button type="button" id="thoughtImageTa">Upload & insert in Tamil thought</button><button type="button" id="thoughtImageEn">Upload & insert in English thought</button></div>
+  <p class="hint">Place the cursor in the original thought text where the image should appear.</p>
+ </div>
+ <div class="card"><h3>Media for expanded reflection</h3>
   <label>Choose image from phone gallery</label><input id="reflectionImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
   <label>Image caption (optional)</label><input id="reflectionImageCaption" placeholder="A short caption">
   <div class="actions"><button type="button" id="reflectionImageTa">Upload & insert in Tamil</button><button type="button" id="reflectionImageEn">Upload & insert in English</button></div>
@@ -181,6 +187,8 @@ function insertReflectionYouTube(targetId){
  const caption=$('reflectionYoutubeCaption').value.trim().replace(/[\\r\\n\\]]/g,' ');
  insertMarker(targetId,'[[YOUTUBE:'+id+(caption?'|'+caption:'')+']]');hide('reflectionMsg');
 }
+$('thoughtImageTa').onclick=()=>uploadAndInsert('thoughtTa','thoughtImage','thoughtImageCaption','reflectionMsg');
+$('thoughtImageEn').onclick=()=>uploadAndInsert('thoughtEn','thoughtImage','thoughtImageCaption','reflectionMsg');
 $('storyImageTa').onclick=()=>uploadAndInsert('ta','storyImage','storyImageCaption','editorMsg');
 $('storyImageEn').onclick=()=>uploadAndInsert('en','storyImage','storyImageCaption','editorMsg');
 $('reflectionImageTa').onclick=()=>uploadAndInsert('reflectionTa','reflectionImage','reflectionImageCaption','reflectionMsg');
