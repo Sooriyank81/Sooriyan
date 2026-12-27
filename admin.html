@@ -49,8 +49,12 @@ textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:
 <label>Author</label><input id="author" value="Sooriyan">
 <label>Tamil story content</label><textarea id="ta" placeholder="Tamil story text. Separate paragraphs with a blank line."></textarea>
 <label>English story content</label><textarea id="en" placeholder="English story text. Separate paragraphs with a blank line."></textarea>
+<label>YouTube video URL</label><input id="youtubeUrl" type="url" inputmode="url" placeholder="Paste a YouTube link">
+<label>Video caption (optional)</label><input id="youtubeCaption" placeholder="A short caption for the video">
+<div class="actions"><button type="button" id="insertVideoTa">Insert into Tamil at cursor</button><button type="button" id="insertVideoEn">Insert into English at cursor</button></div>
+<p class="hint">Place the cursor in the story text where the video should appear, then insert it. You can use the same link in both language versions.</p>
 <div class="actions"><button class="primary" id="saveDraft">Save draft</button><button id="publish">Publish</button><button id="cancel">Cancel</button></div>
-<p class="hint">This editor stores text content in the existing stories table. Inline media/video editor integration is a separate next step.</p>
+
 <div id="editorMsg" class="notice hidden" role="status"></div>
 </div>
 </section>
@@ -90,11 +94,37 @@ $('verify').onclick=async()=>{
 $('logout').onclick=async()=>{await db.auth.signOut();showLogin()};
 $('newStory').onclick=()=>openEditor();
 $('cancel').onclick=()=>hide('editor');
+function getYouTubeId(value){
+ try{
+  const u=new URL(value.trim()),host=u.hostname.toLowerCase().replace(/^www\./,'');
+  let id='';
+  if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0]||'';
+  else if(host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){
+   id=u.searchParams.get('v')||'';
+   if(!id){const parts=u.pathname.split('/').filter(Boolean);if(['embed','shorts','live'].includes(parts[0]))id=parts[1]||'';}
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+ }catch{return null}
+}
+function insertYouTube(target){
+ const id=getYouTubeId($('youtubeUrl').value);
+ if(!id){msg('editorMsg','Please paste a valid YouTube video URL.');return}
+ const caption=$('youtubeCaption').value.trim().replace(/[\r\n\]]/g,' ');
+ const marker='[[YOUTUBE:'+id+(caption?'|'+caption:'')+']]';
+ const field=$(target),start=field.selectionStart,end=field.selectionEnd;
+ const before=field.value.slice(0,start),after=field.value.slice(end);
+ const prefix=before&&!before.endsWith('\n\n')?'\n\n':'';
+ const suffix=after&&!after.startsWith('\n\n')?'\n\n':'';
+ field.setRangeText(prefix+marker+suffix,start,end,'end');
+ field.focus();hide('editorMsg');
+}
+$('insertVideoTa').onclick=()=>insertYouTube('ta');
+$('insertVideoEn').onclick=()=>insertYouTube('en');
 function openEditor(s={}){
  $('editor').classList.remove('hidden');$('editorTitle').textContent=s.id?'Edit story':'New story';
  $('storyId').value=s.id||'';$('number').value=s.story_number??'';$('slug').value=s.slug||'';
  $('title').value=s.title||'';$('subtitle').value=s.subtitle||'';$('author').value=s.author||'Sooriyan';
- $('ta').value=s.content_ta||'';$('en').value=s.content_en||'';hide('editorMsg');
+ $('ta').value=s.content_ta||'';$('en').value=s.content_en||'';$('youtubeUrl').value='';$('youtubeCaption').value='';hide('editorMsg');
  $('editor').scrollIntoView({behavior:'smooth'});
 }
 async function loadStories(){
