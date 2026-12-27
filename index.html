@@ -274,10 +274,10 @@ function openReflection(r){
  const body=document.getElementById('reflectionBody');body.innerHTML='';
  renderEngagement('reflection',r.id,'reflectionEngagement');
  const ta=document.createElement('h3');ta.textContent='தமிழ்';body.append(ta);
- const thoughtTa=document.createElement('p');thoughtTa.textContent=r.thought_ta;body.append(thoughtTa);
+ addReflectionParagraphs(body,r.thought_ta);
  addReflectionParagraphs(body,r.content_ta);
  const en=document.createElement('h3');en.textContent='English';body.append(en);
- const thoughtEn=document.createElement('p');thoughtEn.textContent=r.thought_en;body.append(thoughtEn);
+ addReflectionParagraphs(body,r.thought_en);
  addReflectionParagraphs(body,r.content_en);
  window.scrollTo(0,0);
 }
