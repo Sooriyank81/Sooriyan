@@ -99,6 +99,7 @@ textarea{min-height:220px;resize:vertical;line-height:1.65}input:focus,textarea:
 const SUPABASE_URL='https://vxdewhhbptsuycvxtugp.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_tIu_36bdDT-ejbjeasBvJA_dYvJyurb';
 const ADMIN_EMAIL='trajk2181@gmail.com';
+try{const oldKey='sb-vxdewhhbptsuycvxtugp-auth-token',sharedKey='sooriyan-shared-auth';if(!localStorage.getItem(sharedKey)){const oldSession=localStorage.getItem(oldKey);if(oldSession)localStorage.setItem(sharedKey,oldSession)}}catch(e){}
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'sooriyan-shared-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 function msg(id,text){$(id).textContent=text;$(id).classList.remove('hidden')}
