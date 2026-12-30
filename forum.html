@@ -13,7 +13,7 @@
 <div id="feed"><div class="empty">Loading community conversations…</div></div></section></div></main><footer>© 2026 SOORIYAN · Every story deserves to be told.</footer>
 <script>
 const URL='https://vxdewhhbptsuycvxtugp.supabase.co',KEY='sb_publishable_tIu_36bdDT-ejbjeasBvJA_dYvJyurb';
-let user=null,profile=null,selectedCategory='all',categories=[],loginMode=false;const db=window.supabase?.createClient?window.supabase.createClient(URL,KEY):null;window.__sooriyanForumUser=false;
+let user=null,profile=null,selectedCategory='all',categories=[],loginMode=false;const db=window.supabase?.createClient?window.supabase.createClient(URL,KEY,{auth:{storageKey:'sooriyan-shared-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;window.__sooriyanForumUser=false;
 const $=id=>document.getElementById(id);
 function notice(id,msg){$(id).textContent=msg}
 function showAuth(){ $('authPanel').classList.add('show');$('authPanel').scrollIntoView({behavior:'smooth',block:'center'}); }
