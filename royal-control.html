@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>Royal Control Centre · SOORIYAN</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{--bg:#090909;--panel:#15120e;--gold:#c8a45e;--bright:#f0d49a;--cream:#eee7d9;--muted:#aaa092;--line:#49391f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#392718,#090909 48%);color:var(--cream);font:14px/1.6 'DM Sans',sans-serif}.wrap{width:min(1000px,calc(100% - 28px));margin:auto;padding:20px 0 70px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c8a45e44;padding:8px 0 18px}.brand{font:600 29px 'Cormorant Garamond';letter-spacing:4px;color:var(--bright);text-decoration:none}.back{color:var(--bright);text-decoration:none;border:1px solid #806235;border-radius:22px;padding:8px 14px}.hero{padding:26px 0 10px}.eyebrow{color:var(--gold);letter-spacing:2px;font-size:11px;font-weight:700}.hero h1{font:600 42px 'Cormorant Garamond';color:var(--bright);margin:3px 0}.muted{color:var(--muted)}.card{background:linear-gradient(145deg,#18140e,#0d0c0a);border:1px solid var(--line);border-radius:15px;padding:20px;margin:16px 0}.card h2{font:600 27px 'Cormorant Garamond';color:var(--bright);margin:0 0 12px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:190px}label{display:block;color:#d8c49c;font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#090807;border:1px solid #5a4528;border-radius:8px;padding:12px;color:var(--cream);font:14px 'DM Sans'}button{border:1px solid #a17a40;background:#21190e;color:var(--bright);padding:11px 15px;border-radius:9px;font:600 13px 'DM Sans';cursor:pointer}button.primary{background:linear-gradient(135deg,#f1d18c,#bd8d3d);color:#17120a;border:0}button.danger{border-color:#744337;color:#e6a18e}.notice{margin-top:12px;padding:11px;border:1px solid #6d552d;border-radius:8px;color:#f0d49a;background:#21190e}.hidden{display:none!important}.person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14}.person:last-child{border:0}.person strong{color:#f0d49a}.pill{display:inline-flex;border:1px solid #b48a45;border-radius:30px;padding:4px 10px;color:#f4d9a2;background:#3a2a12;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase}.person-actions{display:flex;gap:7px;flex-wrap:wrap}.empty{padding:18px;text-align:center;border:1px dashed #49391f;border-radius:10px;color:var(--muted)}.permissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.permissions div{padding:10px;border:1px solid #49391f;border-radius:8px;background:#100e0b}.permissions b{display:block;color:#f0d49a;font-size:12px}.permissions span{font-size:11px;color:var(--muted)}@media(max-width:560px){.hero h1{font-size:35px}.card{padding:15px}.person{align-items:flex-start;flex-direction:column}.permissions{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<header><a class="brand" href="index.html">SOORIYAN</a><a class="back" href="profile.html">← Back to profile</a></header>
+<section class="hero"><div class="eyebrow">FOUNDER ACCESS · ROYAL COURT</div><h1>Royal Control Centre 👑</h1><div class="muted">Appoint the Royal Court and manage its moderation authority.</div></section>
+<section id="gate" class="card"><h2>Verifying Founder access…</h2><p class="muted">Only the SOORIYAN Founder can manage Royal appointments.</p></section>
+<div id="panel" class="hidden">
+<section class="card"><h2>Appoint a Royal Member</h2><div class="row"><div class="field"><label for="memberSearch">Find member by username</label><input id="memberSearch" placeholder="Enter username (without @)" autocomplete="off"></div><button id="searchBtn" class="primary">Search</button></div><div id="searchResults"></div><div id="selectedMember" class="hidden"><div class="notice" id="selectedLabel"></div><div class="row"><div class="field"><label for="royalTitle">Royal title</label><select id="royalTitle"><option value="king">King</option><option value="queen">Queen</option><option value="prince">Prince</option><option value="princess">Princess</option><option value="royal_knight">Royal Knight</option></select></div><button id="appointBtn" class="primary">Appoint to Royal Court</button></div><div class="muted" style="margin-top:9px">Multiple members may hold each title. A member can hold one Royal title at a time.</div></div><div id="actionMsg" class="notice hidden" role="status"></div></section>
+<section class="card"><h2>The Royal Court</h2><p class="muted">Current appointments. Founder is permanent and cannot be removed here.</p><div id="courtList" class="muted">Loading Royal Court…</div></section>
+<section class="card"><h2>Authority by title</h2><div class="permissions">
+<div><b>King / Queen</b><span>Review reports, moderate topics and comments.</span></div>
+<div><b>Prince / Princess</b><span>Review reports and moderate comments.</span></div>
+<div><b>Royal Knight</b><span>Review reports. No content removal or appointments.</span></div>
+<div><b>Founder</b><span>Manage appointments, permissions and the full Royal Court.</span></div>
+</div><p class="muted" style="margin-top:12px">No Royal title grants access to Founder controls, account deletion or security settings.</p></section>
+<section class="card"><h2>Royal appointment history</h2><div id="auditList" class="muted">Loading history…</div></section>
+</div></main>
+<script>
+(function(){
+const URL='https://vxdewhhbptsuycvxtugp.supabase.co',KEY='sb_publishable_tIu_36bdDT-ejbjeasBvJA_dYvJyurb',FOUNDER='b6962ce8-8ac4-40ec-8a71-aa176347ca86';
+const db=window.supabase.createClient(URL,KEY,{auth:{storageKey:'sooriyan-shared-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const titleNames={founder:'Founder',king:'King',queen:'Queen',prince:'Prince',princess:'Princess',royal_knight:'Royal Knight'};
+const permissions={king:{view_reports:true,moderate_topics:true,moderate_comments:true},queen:{view_reports:true,moderate_topics:true,moderate_comments:true},prince:{view_reports:true,moderate_comments:true},princess:{view_reports:true,moderate_comments:true},royal_knight:{view_reports:true}};
+let chosen=null,profiles=new Map();
+function notice(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
+async function start(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user||user.id!==FOUNDER){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Sign in with the Founder account to open Royal Administration.</p><a class="back" href="admin.html">Open secure sign-in</a>';return}
+ $('gate').classList.add('hidden');$('panel').classList.remove('hidden');await Promise.all([loadCourt(),loadAudit()]);
+}
+async function searchMembers(){
+ const term=$('memberSearch').value.trim().replace(/[%(),]/g,' ');
+ if(term.length<2){$('searchResults').innerHTML='<div class="empty">Enter at least two characters.</div>';return}
+ const q=await db.from('forum_profiles').select('user_id,username,display_name').ilike('username','%'+term+'%').limit(12);
+ if(q.error){$('searchResults').textContent=q.error.message;return}
+ let rows=q.data||[];
+ if(!rows.length){const byName=await db.from('forum_profiles').select('user_id,username,display_name').ilike('display_name','%'+term+'%').limit(12);if(byName.error){$('searchResults').textContent=byName.error.message;return}rows=byName.data||[]}
+ rows=rows.filter(x=>x.user_id!==FOUNDER);profiles=new Map(rows.map(x=>[x.user_id,x]));
+ $('searchResults').innerHTML=rows.length?rows.map(x=>'<div class="person"><div><strong>'+esc(x.display_name||x.username)+'</strong><div class="muted">@'+esc(x.username)+'</div></div><button type="button" data-user="'+esc(x.user_id)+'">Select member</button></div>').join(''):'<div class="empty">No matching members found.</div>';
+ $('searchResults').querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>selectMember(b.dataset.user));
+}
+function selectMember(id){chosen=profiles.get(id);if(!chosen)return;$('selectedLabel').textContent=(chosen.display_name||chosen.username)+' · @'+chosen.username;$('selectedMember').classList.remove('hidden');$('actionMsg').classList.add('hidden')}
+async function appoint(){
+ if(!chosen)return;
+ const title=$('royalTitle').value,oldQ=await db.from('royal_members').select('royal_title').eq('user_id',chosen.user_id).maybeSingle();
+ if(oldQ.error){notice('actionMsg','Could not check current title: '+oldQ.error.message);return}
+ if(oldQ.data?.royal_title==='founder'){notice('actionMsg','Founder title is protected.');return}
+ const row={user_id:chosen.user_id,royal_title:title,permissions:permissions[title],assigned_by:FOUNDER,updated_at:new Date().toISOString()};
+ const save=await db.from('royal_members').upsert(row,{onConflict:'user_id'});
+ if(save.error){notice('actionMsg','Appointment failed: '+save.error.message);return}
+ const action=oldQ.data?'change_title':'appoint';
+ const log=await db.from('royal_audit_log').insert({actor_id:FOUNDER,target_user_id:chosen.user_id,action,old_title:oldQ.data?.royal_title||null,new_title:title});
+ if(log.error){notice('actionMsg','Appointment saved, but history logging failed: '+log.error.message);return}
+ notice('actionMsg',(chosen.display_name||chosen.username)+' appointed as '+titleNames[title]+'.');
+ $('selectedMember').classList.add('hidden');chosen=null;await Promise.all([loadCourt(),loadAudit()]);
+}
+async function removeMember(id){
+ if(!confirm('Remove this member from the Royal Court?'))return;
+ const old=await db.from('royal_members').select('royal_title').eq('user_id',id).maybeSingle();
+ if(old.error||!old.data){alert(old.error?.message||'Royal appointment not found.');return}
+ if(old.data.royal_title==='founder'){alert('Founder appointment is permanent.');return}
+ const del=await db.from('royal_members').delete().eq('user_id',id);
+ if(del.error){alert('Could not remove appointment: '+del.error.message);return}
+ const log=await db.from('royal_audit_log').insert({actor_id:FOUNDER,target_user_id:id,action:'remove',old_title:old.data.royal_title,new_title:null});
+ if(log.error){alert('Appointment removed, but history logging failed: '+log.error.message);return}
+ await Promise.all([loadCourt(),loadAudit()]);
+}
+async function loadCourt(){
+ const q=await db.from('royal_members').select('user_id,royal_title,assigned_at').order('assigned_at',{ascending:true});
+ if(q.error){$('courtList').textContent='Could not load Royal Court: '+q.error.message;return}
+ const ids=(q.data||[]).map(x=>x.user_id),p=ids.length?await db.from('forum_profiles').select('user_id,username,display_name').in('user_id',ids):{data:[]};
+ const map=new Map((p.data||[]).map(x=>[x.user_id,x]));
+ const rows=(q.data||[]).map(x=>({...x,profile:map.get(x.user_id)}));
+ $('courtList').innerHTML=rows.length?rows.map(x=>'<div class="person"><div><strong>'+esc(x.profile?.display_name||x.profile?.username||'Member')+'</strong><div class="muted">@'+esc(x.profile?.username||'profile unavailable')+'</div><span class="pill">'+titleNames[x.royal_title]+'</span></div><div class="person-actions">'+(x.royal_title==='founder'?'<span class="muted">Permanent</span>':'<button class="danger" data-remove="'+x.user_id+'">Remove title</button>')+'</div></div>').join(''):'<div class="empty">The Royal Court has no appointments yet.</div>';
+ $('courtList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeMember(b.dataset.remove));
+}
+async function loadAudit(){
+ const q=await db.from('royal_audit_log').select('action,old_title,new_title,created_at,target_user_id').order('created_at',{ascending:false}).limit(30);
+ if(q.error){$('auditList').textContent='Could not load history: '+q.error.message;return}
+ const ids=[...new Set((q.data||[]).map(x=>x.target_user_id).filter(Boolean))],p=ids.length?await db.from('forum_profiles').select('user_id,username,display_name').in('user_id',ids):{data:[]},map=new Map((p.data||[]).map(x=>[x.user_id,x]));
+ $('auditList').innerHTML=q.data?.length?q.data.map(x=>{const m=map.get(x.target_user_id),label=m?.display_name||m?.username||'Member';const detail=x.action==='remove'?'Removed '+titleNames[x.old_title]:(x.action==='appoint'?'Appointed '+titleNames[x.new_title]:'Changed title from '+titleNames[x.old_title]+' to '+titleNames[x.new_title]);return '<div class="person"><div><strong>'+esc(label)+'</strong><div class="muted">'+esc(detail)+'</div></div><span class="muted">'+new Date(x.created_at).toLocaleString()+'</span></div>'}).join(''):'<div class="empty">No appointment changes recorded yet.</div>';
+}
+$('searchBtn').onclick=searchMembers;$('memberSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchMembers()});$('appointBtn').onclick=appoint;start();
+})();
+</script></body></html>
