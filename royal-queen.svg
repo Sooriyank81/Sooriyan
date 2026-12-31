@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 190" role="img" aria-label="Animated Queen crown">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a8"/><stop offset=".35" stop-color="#d9a52e"/><stop offset=".7" stop-color="#fff0a8"/><stop offset="1" stop-color="#8d5b12"/></linearGradient>
+ <linearGradient id="ruby" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8b82"/><stop offset=".45" stop-color="#b50924"/><stop offset="1" stop-color="#4c0616"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g filter="url(#glow)" stroke="#6d3a08" stroke-width="3" stroke-linejoin="round">
+ <path fill="url(#gold)" d="M22 128 10 52 52 83 78 22 110 76 142 22 168 83 210 52 198 128Z"/>
+ <path fill="url(#gold)" d="M22 128H198L186 157H34Z"/>
+ <path fill="#7b101b" d="M34 136H186L178 151H42Z"/>
+ <path fill="url(#ruby)" d="m110 78 18 23-18 28-18-28Z"/>
+ <path fill="url(#ruby)" d="m52 85 10 12-10 15-10-15Zm116 0 10 12-10 15-10-15Z"/>
+ <path fill="url(#gold)" d="M70 150Q110 174 150 150L143 165Q110 187 77 165Z"/>
+ <circle fill="url(#ruby)" cx="110" cy="28" r="9"/><circle fill="url(#ruby)" cx="12" cy="51" r="7"/><circle fill="url(#ruby)" cx="208" cy="51" r="7"/>
+ <path fill="none" stroke="#fff0a8" stroke-width="3" d="M35 120H185M52 95 70 112M168 95 150 112"/>
+</g>
+<g fill="#fff6ce"><circle cx="78" cy="47" r="3"/><circle cx="142" cy="47" r="3"/><circle cx="110" cy="102" r="3"/></g>
+<g fill="#fff4bf" opacity=".9"><path d="m36 35 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"><animate attributeName="opacity" values=".2;1;.2" dur="1.8s" repeatCount="indefinite"/></path><path d="m185 22 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"><animate attributeName="opacity" values="1;.2;1" dur="2.2s" repeatCount="indefinite"/></path></g>
+<path d="M110 163v15" stroke="#d9a52e" stroke-width="4"/><path d="m110 176 9 9-9 5-9-5Z" fill="url(#ruby)" stroke="#6d3a08" stroke-width="2"><animateTransform attributeName="transform" type="rotate" values="-5 110 182;5 110 182;-5 110 182" dur="2.8s" repeatCount="indefinite"/></path>
+</svg>
