@@ -18,7 +18,7 @@
  <div class="avatar-tools"><img id="myAvatar" class="avatar-small" alt="Your chatroom picture" src=""><div style="flex:1"><strong id="myChatNick">Your chat profile</strong><br><small class="muted">Chatroom picture</small></div></div>
  <div id="socialList"></div><div class="social-note" id="socialNote"></div>
 </aside>
-<div class="user-menu" id="userMenu"><button id="menuDM">✉ Direct message</button><button id="menuFriend">♧ Add to friends</button><button id="menuIgnore">🚫 Ignore user</button><button id="menuReport">⚑ Report user</button></div>
+<div class="user-menu" id="userMenu"><button id="menuDM">✉ Direct message</button><button id="menuFriend">♧ Add to friends</button><button id="menuIgnore">🚫 Ignore user</button><button id="menuReport">⚑ Report user</button><hr><button id="menuMute" class="hidden">🔇 Mute in this room</button><button id="menuUnmute" class="hidden">🔊 Unmute in this room</button><button id="menuKick" class="hidden">↪ Kick for 2 days</button><button id="menuBan" class="hidden">⛔ Permanent chatroom ban</button></div>
 <aside class="social-panel notify-panel" id="notifyPanel" aria-label="Notifications"><div class="social-head"><h3>Notifications</h3><button class="social-close" id="closeNotify" aria-label="Close notifications">×</button></div><div id="notifyList"><p class="muted">No new notifications.</p></div></aside>
 <section class="dm-panel" id="dmPanel" aria-label="Direct messages">
  <div class="social-head"><h3 id="dmTitle">Direct message</h3><button class="social-close" id="closeDM" aria-label="Close direct messages">×</button></div>
@@ -45,7 +45,24 @@ async function start(){
  nickname=nick.nickname;$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked until '+new Date(nick.locked_until).toLocaleDateString();show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();show('notifyToggle');startPresence();refreshNotifications();if(notificationChannel)db.removeChannel(notificationChannel);notificationChannel=db.channel('sooriyan-notifications-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_friend_requests',filter:'recipient_id=eq.'+user.id},()=>refreshNotifications()).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_direct_messages',filter:'recipient_id=eq.'+user.id},()=>refreshNotifications()).subscribe();
 }
 $('saveNick').onclick=async()=>{const name=$('nick').value.trim();$('saveNick').disabled=true;const {data,error}=await db.rpc('soory_set_chat_nickname',{p_nickname:name});$('saveNick').disabled=false;if(error){$('nickNotice').textContent=error.message;return;}nickname=data?.[0]?.nickname||name;hide('nickPanel');$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked for three months';show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();show('notifyToggle');startPresence();refreshNotifications();};
-async function loadRoom(slug){if(!rooms[slug])return;currentRoom=slug;const {data:room,error}=await db.from('chat_rooms').select('id,name,icon').eq('slug',slug).eq('is_active',true).single();if(error){$('roomNotice').textContent=error.message;return;}currentRoom={slug,id:room.id,name:room.name};$('chatTitle').textContent=room.icon+' '+room.name;hide('roomsPanel');show('chatPanel');await loadMessages();if(subscription)await db.removeChannel(subscription);subscription=db.channel('chat-'+room.id).on('postgres_changes',{event:'*',schema:'public',table:'chat_messages',filter:'room_id=eq.'+room.id},()=>loadMessages()).subscribe();}
+async function loadRoom(slug){
+ if(!rooms[slug])return;
+ const {data:room,error}=await db.from('chat_rooms').select('id,name,icon').eq('slug',slug).eq('is_active',true).single();
+ if(error){$('roomNotice').textContent=error.message;return;}
+ const {data:blocked,error:blockErr}=await db.rpc('soory_chat_is_room_blocked',{p_user:user.id,p_room:room.id});
+ if(blockErr){$('roomNotice').textContent=blockErr.message;return;}
+ if(blocked){$('roomNotice').textContent='You are temporarily or permanently restricted from entering this chatroom.';return;}
+ currentRoom={slug,id:room.id,name:room.name};
+ $('chatTitle').textContent=room.icon+' '+room.name;hide('roomsPanel');show('chatPanel');
+ await refreshRoomRestriction();await loadMessages();
+ if(subscription)await db.removeChannel(subscription);
+ subscription=db.channel('chat-'+room.id).on('postgres_changes',{event:'*',schema:'public',table:'chat_messages',filter:'room_id=eq.'+room.id},()=>loadMessages()).subscribe();
+ if(moderationChannel)await db.removeChannel(moderationChannel);
+ moderationChannel=db.channel('chat-mod-'+user.id+'-'+room.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_moderation_actions',filter:'user_id=eq.'+user.id},async payload=>{
+  if(payload.new?.action==='kick'||payload.new?.action==='ban'){if(payload.new.action==='ban'||payload.new.room_id===room.id){$('chatNotice').textContent=payload.new.action==='ban'?'You have been permanently banned from chatrooms.':'You have been kicked from this room for 2 days.';hide('chatPanel');show('roomsPanel');currentRoom=null;if(subscription)db.removeChannel(subscription);subscription=null;}}
+  await refreshRoomRestriction();
+ }).subscribe();
+}
 async function loadMessages(){
  if(!currentRoom)return;
  const {data,error}=await db.from('chat_messages').select('id,user_id,body,created_at,font_color,font_size,media_url,media_type').eq('room_id',currentRoom.id).is('deleted_at',null).order('created_at',{ascending:true}).limit(100);
@@ -87,6 +104,8 @@ $('composerToggle').onclick=()=>{const open=$('composerTools').classList.toggle(
 document.querySelectorAll('[data-emoji]').forEach(b=>b.onclick=()=>{const input=$('messageText'),start=input.selectionStart,end=input.selectionEnd,emoji=b.dataset.emoji;input.value=input.value.slice(0,start)+emoji+input.value.slice(end);input.focus();input.selectionStart=input.selectionEnd=start+emoji.length;});
 $('sendMessage').onclick=async()=>{
  if(!currentRoom)return;const body=$('messageText').value.trim();if(!body)return;
+ const {data:muted}=await db.rpc('soory_chat_is_restricted',{p_user:user.id,p_room:currentRoom.id,p_action:'mute'});
+ if(muted){$('chatNotice').textContent='You are muted in this room. You can still use Direct Messages.';return;}
  $('sendMessage').disabled=true;
  const {error}=await db.from('chat_messages').insert({room_id:currentRoom.id,user_id:user.id,body,font_color:$('fontColor').value,font_size:Number($('fontSize').value)});
  $('sendMessage').disabled=false;
@@ -97,26 +116,48 @@ $('messageText').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendMessag
 $('backRooms').onclick=()=>{if(subscription)db.removeChannel(subscription);subscription=null;currentRoom=null;hide('chatPanel');show('roomsPanel')};
 
 
-let selectedUserId=null;
-async function isProtectedUser(id){
- if(id==='b6962ce8-8ac4-40ec-8a71-aa176347ca86')return true;
+let selectedUserId=null,moderationChannel=null;
+async function getChatRole(id){
+ if(id==='b6962ce8-8ac4-40ec-8a71-aa176347ca86')return 3;
  const [m,r]=await Promise.all([
   db.from('community_moderators').select('user_id').eq('user_id',id).eq('active',true).maybeSingle(),
-  db.from('royal_members').select('user_id,royal_title').eq('user_id',id).maybeSingle()
+  db.from('royal_members').select('royal_title').eq('user_id',id).maybeSingle()
  ]);
- return !!m.data||['founder','admin','moderator'].includes(String(r.data?.royal_title||'').toLowerCase());
+ const title=String(r.data?.royal_title||'').toLowerCase();
+ if(title==='founder')return 3;
+ if(['admin','king','queen'].includes(title))return 2;
+ if(['prince','princess','royal knight'].includes(title)||m.data)return 1;
+ return 0;
 }
-function openUserMenu(id,anchor){
+async function isProtectedUser(id){return (await getChatRole(id))>0;}
+async function openUserMenu(id,anchor){
  if(!id||id===user.id)return;selectedUserId=id;
  const menu=$('userMenu'),rect=anchor.getBoundingClientRect();
- menu.style.left=Math.max(8,Math.min(window.innerWidth-190,rect.left))+'px';
- menu.style.top=Math.max(8,Math.min(window.innerHeight-150,rect.bottom+5))+'px';
+ menu.style.left=Math.max(8,Math.min(window.innerWidth-205,rect.left))+'px';
+ menu.style.top=Math.max(8,Math.min(window.innerHeight-250,rect.bottom+5))+'px';
  menu.classList.add('open');
- isProtectedUser(id).then(protectedUser=>{
-  if(selectedUserId!==id)return;
-  $('menuIgnore').disabled=protectedUser;
-  $('menuIgnore').title=protectedUser?'Founder, Admins and Moderators cannot be ignored.':'';
- });
+ const [actorRole,targetRole,muted]=await Promise.all([
+  getChatRole(user.id),getChatRole(id),
+  currentRoom?db.rpc('soory_chat_is_restricted',{p_user:id,p_room:currentRoom.id,p_action:'mute'}):Promise.resolve({data:false})
+ ]);
+ if(selectedUserId!==id)return;
+ $('menuIgnore').disabled=targetRole>0;
+ $('menuIgnore').title=targetRole>0?'Founder, Admins and Moderators cannot be ignored.':'';
+ const canModerate=actorRole>0&&targetRole<actorRole&&!!currentRoom;
+ $('menuMute').classList.toggle('hidden',!canModerate||!!muted.data);
+ $('menuUnmute').classList.toggle('hidden',!canModerate||!muted.data);
+ $('menuKick').classList.toggle('hidden',!canModerate);
+ $('menuBan').classList.toggle('hidden',actorRole<2||targetRole>=actorRole);
+}
+async function performChatModeration(action){
+ const id=selectedUserId;if(!id)return;
+ $('userMenu').classList.remove('open');
+ const labels={mute:'Mute this member in the current room?',unmute:'Unmute this member in the current room?',kick:'Kick this member from the current room for 2 days?',ban:'Permanently ban this member from all chatrooms?'};
+ if(!confirm(labels[action]||'Confirm moderation action?'))return;
+ const reason=prompt('Optional moderation reason:')||'';
+ const {data,error}=await db.rpc('soory_chat_moderate',{p_target:id,p_action:action,p_room:currentRoom?.id||null,p_reason:reason.trim().slice(0,500)});
+ $('chatNotice').textContent=error?error.message:action==='mute'?'Member muted in this room.':action==='unmute'?'Member unmuted.':action==='kick'?'Member kicked for 2 days.':'Member permanently banned from chatrooms.';
+ if(!error&&$('socialPanel').classList.contains('open'))await renderSocialList();
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#userMenu')&&!e.target.closest('[data-user]'))$('userMenu').classList.remove('open');});
 $('menuDM').onclick=async()=>{const id=selectedUserId;$('userMenu').classList.remove('open');if(!id)return;await openDM(id);};
@@ -135,6 +176,18 @@ $('menuReport').onclick=async()=>{
  const {error}=await db.from('forum_reports').insert({reporter_id:user.id,target_type:'chat_user',target_id:id,reason:reason.trim().slice(0,1000),status:'open'});
  $('chatNotice').textContent=error?error.message:'Report submitted to the moderation team. Thank you.';
 };
+$('menuMute').onclick=()=>performChatModeration('mute');
+$('menuUnmute').onclick=()=>performChatModeration('unmute');
+$('menuKick').onclick=()=>performChatModeration('kick');
+$('menuBan').onclick=()=>performChatModeration('ban');
+async function refreshRoomRestriction(){
+ if(!currentRoom||!user)return;
+ const {data:muted}=await db.rpc('soory_chat_is_restricted',{p_user:user.id,p_room:currentRoom.id,p_action:'mute'});
+ $('sendMessage').disabled=!!muted;
+ $('messageText').disabled=!!muted;
+ $('messageText').placeholder=muted?'Muted in this room · DM is still available':'Write a message…';
+ if(muted)$('chatNotice').textContent='You are muted in this room. You can still use Direct Messages.';
+}
 async function loadMyAvatar(){
  const [profile,roleResult,modResult]=await Promise.all([
   db.from('forum_profiles').select('chat_avatar_url,display_name').eq('user_id',user.id).maybeSingle(),
@@ -197,8 +250,11 @@ async function profileMap(ids){
  const titles=new Map((royal.data||[]).map(x=>[x.user_id,String(x.royal_title||'').toLowerCase()]));
  const modIds=new Set((mods.data||[]).map(x=>x.user_id));
  return new Map(ids.map(id=>{
-  const t=titles.get(id),emblem=id==='b6962ce8-8ac4-40ec-8a71-aa176347ca86'?'✹':t==='founder'?'✹':t==='king'?'♔':t==='queen'?'♕':t==='prince'?'♖':t==='princess'?'♗':t==='royal knight'?'⚔':t==='admin'?'♛':modIds.has(id)?'⚜':'';
-  return [id,{user_id:id,nickname:nm.get(id)?.nickname||'Member',display_name:pm.get(id)?.display_name||'',avatar_url:pm.get(id)?.avatar_url||'',chat_avatar_url:pm.get(id)?.chat_avatar_url||'',emblem}];
+  const t=titles.get(id),founder=id==='b6962ce8-8ac4-40ec-8a71-aa176347ca86'||t==='founder';
+  const admin=['admin','king','queen'].includes(t),moderator=['prince','princess','royal knight'].includes(t)||modIds.has(id);
+  const emblem=founder?'✹':t==='king'?'♔':t==='queen'?'♕':t==='prince'?'♖':t==='princess'?'♗':t==='royal knight'?'⚔':t==='admin'?'♛':modIds.has(id)?'⚜':'';
+  const roleOrder=founder?0:admin?1:moderator?2:emblem?3:4;
+  return [id,{user_id:id,nickname:nm.get(id)?.nickname||'Member',display_name:pm.get(id)?.display_name||'',avatar_url:pm.get(id)?.avatar_url||'',chat_avatar_url:pm.get(id)?.chat_avatar_url||'',emblem,roleOrder}];
  }));
 }
 async function loadFriendRows(){
@@ -212,7 +268,8 @@ async function renderSocialList(){
  const host=$('socialList');host.innerHTML='<p class="muted">Loading…</p>';
  const uniq=new Map();onlineUsers.forEach(p=>{if(p.userId&&p.userId!==user.id&&!uniq.has(p.userId))uniq.set(p.userId,p)});
  const ids=[...uniq.keys()],pm=await profileMap(ids);
- host.innerHTML=ids.length?ids.map(id=>personHtml({...pm.get(id),...uniq.get(id)},'')).join(''):'<p class="muted">No other members online right now.</p>';
+ const people=ids.map(id=>({...pm.get(id),...uniq.get(id)})).sort((a,b)=>(a.roleOrder??4)-(b.roleOrder??4)||String(a.nickname||'').localeCompare(String(b.nickname||''),undefined,{sensitivity:'base'}));
+ host.innerHTML=people.length?people.map(p=>personHtml(p,'')).join(''):'<p class="muted">No other members online right now.</p>';
 }
 $('socialList').addEventListener('click',e=>{const b=e.target.closest('[data-user]');if(b)openUserMenu(b.dataset.user,b);});
 async function sendFriendRequest(id){
