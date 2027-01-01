@@ -252,3 +252,22 @@ bottom.innerHTML='<a href="index.html"><b>⌂</b>Home</a><a href="forum.html"><b
 document.body.append(bottom);document.getElementById('bottomDm').addEventListener('click',dmMessage);
 })();
 </script></body></html>
+
+/* King animated crest: give the wide GIF enough room on mobile without changing other royal emblems. */
+.royal-figure.king img{
+  width:200px;
+  height:220px;
+  max-width:none;
+  object-fit:contain;
+  object-position:center;
+  flex:0 0 auto;
+}
+@media(max-width:700px){
+  .royal-figure.king img{
+    width:150px;
+    height:150px;
+    max-width:none;
+    object-fit:contain;
+    object-position:center;
+  }
+}
