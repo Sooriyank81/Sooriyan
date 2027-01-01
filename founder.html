@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>Founder Command Centre · SOORIYAN</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{--bg:#090909;--panel:#15120e;--gold:#c8a45e;--bright:#f0d49a;--cream:#eee7d9;--muted:#aaa092;--line:#49391f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#392718,#090909 48%);color:var(--cream);font:14px/1.6 'DM Sans',sans-serif}.wrap{width:min(1100px,calc(100% - 28px));margin:auto;padding:20px 0 70px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c8a45e44;padding:8px 0 18px}.brand{font:600 29px 'Cormorant Garamond';letter-spacing:4px;color:var(--bright);text-decoration:none}.back{color:var(--bright);text-decoration:none;border:1px solid #806235;border-radius:22px;padding:8px 14px}.hero{padding:26px 0 10px}.eyebrow{color:var(--gold);letter-spacing:2px;font-size:11px;font-weight:700}.hero h1{font:600 42px 'Cormorant Garamond';color:var(--bright);margin:3px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#18140e,#0d0c0a);border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0}.metric{font:600 34px 'Cormorant Garamond';color:var(--bright)}.metric-label{font-size:12px;color:var(--muted)}.card h2{font:600 27px 'Cormorant Garamond';color:var(--bright);margin:0 0 12px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:190px}label{display:block;color:#d8c49c;font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#090807;border:1px solid #5a4528;border-radius:8px;padding:12px;color:var(--cream);font:14px 'DM Sans'}button{border:1px solid #a17a40;background:#21190e;color:var(--bright);padding:10px 14px;border-radius:9px;font:600 12px 'DM Sans';cursor:pointer}button.primary{background:linear-gradient(135deg,#f1d18c,#bd8d3d);color:#17120a;border:0}button.danger{border-color:#744337;color:#e6a18e}.notice{margin-top:12px;padding:11px;border:1px solid #6d552d;border-radius:8px;color:#f0d49a;background:#21190e}.hidden{display:none!important}.person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14}.person:last-child{border:0}.person strong{color:#f0d49a}.pill{display:inline-flex;border:1px solid #b48a45;border-radius:30px;padding:3px 9px;color:#f4d9a2;background:#3a2a12;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.actions{display:flex;gap:7px;flex-wrap:wrap}.empty{padding:18px;text-align:center;border:1px dashed #49391f;border-radius:10px;color:var(--muted)}.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.quick a{display:block;text-decoration:none;color:var(--bright);border:1px solid #49391f;border-radius:10px;padding:14px;background:#100e0b}.quick a small{display:block;color:var(--muted);margin-top:3px}@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:35px}}@media(max-width:440px){.person{align-items:flex-start;flex-direction:column}.quick{grid-template-columns:1fr}}
+</style></head><body><main class="wrap">
+<header><a class="brand" href="index.html">SOORIYAN</a><a class="back" href="profile.html">← My profile</a></header>
+<section class="hero"><div class="eyebrow">PRIVATE · FOUNDER ONLY</div><h1>Founder Command Centre 👑</h1><div class="muted">Platform overview, community health and member administration.</div></section>
+<section id="gate" class="card"><h2>Verifying Founder access…</h2><p class="muted">This control centre is reserved for the Founder.</p></section>
+<div id="panel" class="hidden">
+<div class="grid">
+<div class="card"><div class="metric" id="members">—</div><div class="metric-label">Total members</div></div>
+<div class="card"><div class="metric" id="activeMembers">—</div><div class="metric-label">Visible profiles</div></div>
+<div class="card"><div class="metric" id="topics">—</div><div class="metric-label">Forum topics</div></div>
+<div class="card"><div class="metric" id="posts">—</div><div class="metric-label">Member posts</div></div>
+<div class="card"><div class="metric" id="comments">—</div><div class="metric-label">Comments</div></div>
+<div class="card"><div class="metric" id="reactions">—</div><div class="metric-label">Reactions</div></div>
+<div class="card"><div class="metric" id="reports">—</div><div class="metric-label">Open reports</div></div>
+<div class="card"><div class="metric" id="royals">—</div><div class="metric-label">Royal appointments</div></div>
+</div>
+<section class="card"><h2>Administration shortcuts</h2><div class="quick">
+<a href="royal-control.html">👑 Royal Control Centre<small>Appoint and remove royal titles, view appointment history.</small></a>
+<a href="admin.html">✍️ Author Panel<small>Manage stories and reflections.</small></a>
+<a href="community.html">🌐 Community<small>Open the member community.</small></a>
+<a href="forum.html">💬 Forum<small>Review the forum and discussions.</small></a>
+<a href="recent-posts.html">🗞 Recent Posts<small>Browse latest community activity.</small></a>
+<a href="notifications.html">🔔 Notifications<small>Open the notification centre.</small></a>
+</div></section>
+<section class="card"><h2>Member management</h2><p class="muted">Search members, inspect their profile and control profile visibility. Deactivation hides their public profile; it does not delete their account or posts.</p><div class="row"><div class="field"><label for="memberSearch">Search by username or profile name</label><input id="memberSearch" placeholder="Enter username or name" autocomplete="off"></div><button class="primary" id="searchBtn">Search</button><button id="allBtn">Show latest members</button></div><div id="memberResults"><div class="empty">Search for a member to begin.</div></div><div id="memberMsg" class="notice hidden" role="status"></div></section>
+<section class="card"><h2>Platform notes</h2><p class="muted">Traffic, unique visitors, returning users, story reads, ad impressions and revenue should be connected to an analytics provider before being shown as verified figures. This first dashboard shows live counts from the SOORIYAN database and does not invent visitor or revenue numbers.</p></section>
+</div></main>
+<script>
+(function(){
+const URL='https://vxdewhhbptsuycvxtugp.supabase.co',KEY='sb_publishable_tIu_36bdDT-ejbjeasBvJA_dYvJyurb',FOUNDER='b6962ce8-8ac4-40ec-8a71-aa176347ca86';
+const db=window.supabase.createClient(URL,KEY,{auth:{storageKey:'sooriyan-shared-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(s){$('memberMsg').textContent=s;$('memberMsg').classList.remove('hidden')}
+async function count(table,filter){let q=db.from(table).select('*',{count:'exact',head:true});if(filter)q=filter(q);const r=await q;return r.error?'—':(r.count??0)}
+async function metrics(){
+ const [m,a,t,p,c,r,rep,roy]=await Promise.all([
+ count('forum_profiles'),count('forum_profiles',q=>q.eq('is_active',true)),count('forum_posts'),count('forum_profile_posts'),count('forum_comments'),count('forum_reactions'),count('forum_reports',q=>q.eq('status','open')),count('royal_members')
+ ]);
+ [['members',m],['activeMembers',a],['topics',t],['posts',p],['comments',c],['reactions',r],['reports',rep],['royals',roy]].forEach(([id,v])=>$(id).textContent=String(v));
+}
+async function showMembers(term){
+ const clean=(term||'').trim().replace(/[%(),]/g,' ');
+ let q=db.from('forum_profiles').select('user_id,username,display_name,is_active,created_at').order('created_at',{ascending:false}).limit(60);
+ if(clean.length>=2)q=q.or('username.ilike.%'+clean+'%,display_name.ilike.%'+clean+'%');
+ else if(clean.length) {msg('Enter at least two characters to search.');return}
+ const res=await q;if(res.error){$('memberResults').textContent='Could not load members: '+res.error.message;return}
+ const rows=res.data||[];
+ const ids=rows.map(x=>x.user_id);
+ const [rq,sq]=await Promise.all([
+ ids.length?db.from('royal_members').select('user_id,royal_title').in('user_id',ids):Promise.resolve({data:[]}),
+ ids.length?db.from('forum_member_stats').select('user_id,total_points,topic_count,profile_post_count').in('user_id',ids):Promise.resolve({data:[]})
+ ]);
+ const roleMap=new Map((rq.data||[]).map(x=>[x.user_id,x.royal_title])),stats=new Map((sq.data||[]).map(x=>[x.user_id,x]));
+ $('memberResults').innerHTML=rows.length?rows.map(x=>{const st=stats.get(x.user_id)||{};return '<div class="person"><div><strong>'+esc(x.display_name||x.username)+'</strong><div class="muted">@'+esc(x.username)+' · '+esc(x.user_id)+'</div><div class="actions" style="margin-top:6px"><span class="pill">'+(x.is_active?'Active':'Deactivated')+'</span>'+(roleMap.has(x.user_id)?'<span class="pill">'+esc(roleMap.get(x.user_id).replace('_',' '))+'</span>':'')+'<span class="pill">'+(st.total_points||0)+' points</span></div></div><div class="actions"><a class="back" href="profile.html?id='+encodeURIComponent(x.user_id)+'">View profile</a>'+(x.user_id===FOUNDER?'<span class="muted">Permanent Founder</span>':'<button class="'+(x.is_active?'danger':'primary')+'" data-toggle="'+x.user_id+'" data-active="'+x.is_active+'">'+(x.is_active?'Deactivate':'Reactivate')+'</button>')+'</div></div>'}).join(''):'<div class="empty">No members found.</div>';
+ $('memberResults').querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggleProfile(b.dataset.toggle,b.dataset.active==='true'));
+}
+async function toggleProfile(id,active){
+ const action=active?'deactivate':'reactivate';
+ if(!confirm((active?'Hide':'Restore')+' this member profile?'))return;
+ const r=await db.from('forum_profiles').update({is_active:!active}).eq('user_id',id);
+ if(r.error){msg('Could not '+action+' profile: '+r.error.message);return}
+ msg('Profile '+(active?'deactivated.':'reactivated.')+' The member can also restore a deactivated profile by logging in.');
+ await Promise.all([metrics(),showMembers($('memberSearch').value)]);
+}
+async function start(){
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user||user.id!==FOUNDER){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Sign in with the Founder account to open this dashboard.</p><a class="back" href="admin.html">Open secure sign-in</a>';return}
+ $('gate').classList.add('hidden');$('panel').classList.remove('hidden');
+ await Promise.all([metrics(),showMembers('')]);
+}
+$('searchBtn').onclick=()=>showMembers($('memberSearch').value);
+$('allBtn').onclick=()=>{$('memberSearch').value='';showMembers('')};
+$('memberSearch').addEventListener('keydown',e=>{if(e.key==='Enter')showMembers($('memberSearch').value)});
+start();
+})();
+</script></body></html>
