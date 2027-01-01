@@ -27,7 +27,6 @@
 <a href="notifications.html">🔔 Notifications<small>Open the notification centre.</small></a>
 </div></section>
 <section class="card"><h2>Reported contents & moderation</h2><p class="muted">Review member reports and take proportionate action. Every decision is recorded.</p><div class="row"><button class="primary" id="refreshReports">Refresh reports</button><span class="pill" id="openReportCount">Loading reports…</span></div><div id="reportedContents"><div class="empty">Loading reported contents…</div></div><div id="moderationMsg" class="notice hidden" role="status"></div></section>
-<section class="card"><h2>Registration security · IP checkpoint</h2><p class="muted">Repeated registration activity grouped by a one-way hashed network identifier. Shared networks may contain multiple genuine users; review patterns, do not assume one person.</p><button id="refreshRegistrationIpChecks">Refresh IP checks</button><div id="registrationIpChecks"><p class="muted">Loading registration security checks…</p></div></section>
 <section class="card"><h2>Member management</h2><p class="muted">Search members, inspect their profile and control profile visibility. Deactivation hides their public profile; it does not delete their account or posts.</p><div class="row"><div class="field"><label for="memberSearch">Search by username or profile name</label><input id="memberSearch" placeholder="Enter username or name" autocomplete="off"></div><button class="primary" id="searchBtn">Search</button><button id="allBtn">Show latest members</button></div><div id="memberResults"><div class="empty">Search for a member to begin.</div></div><div id="memberMsg" class="notice hidden" role="status"></div></section>
 <section class="card"><h2>Platform notes</h2><p class="muted">Traffic, unique visitors, returning users, story reads, ad impressions and revenue should be connected to an analytics provider before being shown as verified figures. This first dashboard shows live counts from the SOORIYAN database and does not invent visitor or revenue numbers.</p></section>
 </div></main>
@@ -90,28 +89,15 @@ async function moderateReport(id,action){
  if(r.error){$('moderationMsg').textContent='Action failed: '+r.error.message;$('moderationMsg').classList.remove('hidden');return}
  $('moderationMsg').textContent='Action completed: '+action.replace(/_/g,' ')+'.';$('moderationMsg').classList.remove('hidden');await Promise.all([loadReportedContents(),metrics()]);
 }
-async function loadRegistrationIpChecks(){
- const host=$('registrationIpChecks');if(!host)return;
- host.textContent='Loading registration security checks…';
- const {data,error}=await db.from('registration_ip_checks').select('id,ip_hash,created_at,outcome,user_id').order('created_at',{ascending:false}).limit(100);
- if(error){host.textContent='Could not load registration checks. Check staff permissions.';return}
- if(!data?.length){host.textContent='No registration attempts have been recorded.';return}
- const groups=new Map();
- for(const row of data){const g=groups.get(row.ip_hash)||{count:0,last:row.created_at,outcomes:[],users:new Set()};g.count++;g.outcomes.push(row.outcome);if(row.user_id)g.users.add(row.user_id);groups.set(row.ip_hash,g)}
- const flagged=[...groups.entries()].filter(([,g])=>g.count>=2||g.outcomes.includes('rate_limited'));
- host.replaceChildren();
- if(!flagged.length){host.textContent='No repeated patterns in the latest 100 records.';return}
- for(const [hash,g] of flagged){const item=document.createElement('div');item.className='member-row';const title=document.createElement('strong');title.textContent='Repeated network registrations';const detail=document.createElement('p');detail.className='muted';detail.textContent='Hashed network: '+hash.slice(0,16)+'… · Attempts: '+g.count+' · Accounts: '+g.users.size+' · Latest: '+new Date(g.last).toLocaleString();item.append(title,detail);host.append(item)}
-}
 async function start(){
  const {data:{user},error}=await db.auth.getUser();
  if(error||!user){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Sign in with an authorised Founder or moderator account.</p><a class="back" href="admin.html">Open secure sign-in</a>';return}
  const staff=user.id===FOUNDER||user.app_metadata?.role==='admin';
  const [mod,royal]=await Promise.all([db.from('community_moderators').select('user_id').eq('user_id',user.id).eq('active',true).maybeSingle(),db.from('royal_members').select('permissions').eq('user_id',user.id).maybeSingle()]);
  if(!staff&&!mod.data&&!royal.data?.permissions?.view_reports){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Royal Dashboard is available only to the Founder and appointed moderators.</p><a class="back" href="forum.html">Return to community</a>';return}
- $('gate').classList.add('hidden');$('panel').classList.remove('hidden');await Promise.all([metrics(),showMembers(''),loadReportedContents(),loadRegistrationIpChecks()]);
+ $('gate').classList.add('hidden');$('panel').classList.remove('hidden');await Promise.all([metrics(),showMembers(''),loadReportedContents()]);
 }
-$('refreshReports').onclick=loadReportedContents;$('refreshRegistrationIpChecks').onclick=loadRegistrationIpChecks;$('searchBtn').onclick=()=>showMembers($('memberSearch').value);
+$('refreshReports').onclick=loadReportedContents;$('searchBtn').onclick=()=>showMembers($('memberSearch').value);
 $('allBtn').onclick=()=>{$('memberSearch').value='';showMembers('')};
 $('memberSearch').addEventListener('keydown',e=>{if(e.key==='Enter')showMembers($('memberSearch').value)});
 start();
