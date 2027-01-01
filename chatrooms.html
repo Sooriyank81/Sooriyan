@@ -139,7 +139,7 @@ document.querySelectorAll('[data-social-tab]').forEach(b=>b.onclick=()=>{socialT
 function initials(n){return String(n||'?').trim().slice(0,1).toUpperCase();}
 function personHtml(p,actions){
  const pic=p.avatar_url?'<img class="avatar-small" src="'+escapeHtml(p.avatar_url)+'" alt="">':'<span class="avatar-fallback">'+escapeHtml(initials(p.nickname))+'</span>';
- return '<div class="person-row">'+pic+'<div class="person-main"><strong>'+escapeHtml(p.nickname||'Member')+'</strong><small>'+escapeHtml(p.display_name||'SOORIYAN member')+'</small></div><div class="person-actions">'+actions+'</div></div>';
+ return '<div class="person-row">'+pic+'<div class="person-main"><strong><button class="msg-name" data-user="'+p.user_id+'">'+escapeHtml(p.nickname||'Member')+'</button></strong><small>'+escapeHtml(p.display_name||'SOORIYAN member')+'</small></div><div class="person-actions">'+actions+'</div></div>';
 }
 async function profileMap(ids){
  if(!ids.length)return new Map();
@@ -181,6 +181,7 @@ async function renderSocialList(){
   }
  }
 }
+$('socialList').addEventListener('click',e=>{const b=e.target.closest('[data-user]');if(b)openUserMenu(b.dataset.user,b);});
 async function sendFriendRequest(id){
  const {error}=await db.from('chat_friend_requests').insert({requester_id:user.id,recipient_id:id});
  $('socialNote').textContent=error?(error.code==='23505'?'Friend request already exists or you are already friends.':error.message):'Friend request sent.';
