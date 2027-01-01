@@ -1,6 +1,21 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>SOORIYAN Chatrooms</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#2b2013,#080807 55%);color:#eee8dc;font:14px/1.6 Arial,sans-serif}.wrap{width:min(900px,calc(100% - 30px));margin:auto}.top{padding:20px 0;border-bottom:1px solid #594426;display:flex;justify-content:space-between;align-items:center}.brand{font:26px Georgia,serif;letter-spacing:4px;color:#e8d19a;text-decoration:none}.top a:last-child{color:#e8d19a;text-decoration:none}.hero{padding:35px 0 20px}.hero h1{font:clamp(36px,7vw,52px) Georgia,serif;color:#e8d19a;margin:0}.muted{color:#b7ab99}.panel{border:1px solid #574326;border-radius:16px;background:#14110c;padding:20px;margin:16px 0}.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.room{border:1px solid #5a4528;border-radius:13px;padding:18px;background:#1b160f;color:inherit;text-align:left;cursor:pointer}.room strong{display:block;font:23px Georgia,serif;color:#e8d19a;margin:8px 0}.room span{font-size:28px}.room:disabled{opacity:.5;cursor:not-allowed}.field{width:100%;padding:13px;border:1px solid #695333;border-radius:9px;background:#080807;color:#fff;margin:8px 0 12px}.btn{border:0;border-radius:24px;background:#caa65f;color:#171109;font-weight:bold;padding:12px 22px;cursor:pointer}.btn:disabled{opacity:.5}.notice{color:#e8c986;margin:10px 0;min-height:22px}.chatbox{height:48vh;min-height:260px;overflow:auto;border:1px solid #40311d;border-radius:12px;padding:12px;background:#090807}.msg{padding:9px 0;border-bottom:1px solid #ffffff12;overflow-wrap:anywhere}.msg b{color:#e8c986}.send{display:flex;gap:8px;margin-top:10px}.send input{flex:1;min-width:0}.hidden{display:none!important}.footer{padding:25px 0;text-align:center;border-top:1px solid #49391f;color:#a99d8b;font-size:12px}.footer a{color:#e8c986;margin:0 8px;text-decoration:none}@media(max-width:650px){.rooms{grid-template-columns:1fr}.send{flex-direction:column}}
-</style></head><body><div class="wrap"><header class="top"><a class="brand" href="community-portal.html">SOORIYAN</a><a href="community-portal.html">← Portal Dashboard</a></header><section class="hero"><div class="muted">SOORIYAN · LIVE CONVERSATIONS</div><h1>Chatrooms</h1><p class="muted">Choose a room, meet people and keep conversations respectful.</p></section><section id="loginPanel" class="panel hidden"><h2>Log in to enter Chatrooms</h2><p class="muted">Use the same SOORIYAN Community account. New members can register from the Community page.</p><a class="btn" href="community.html?next=chatrooms.html">Community Login / Register</a></section><section id="pendingPanel" class="panel hidden"><h2>Membership approval required</h2><p>Your community membership must be approved before entering chatrooms.</p><a class="btn" href="community.html">Open Community</a></section><section id="nickPanel" class="panel hidden"><h2>Choose your chat nickname</h2><p class="muted">Your nickname is separate from your public profile name. Once selected, it cannot be changed for three months.</p><label for="nick">Chat nickname</label><input class="field" id="nick" maxlength="24" minlength="3" pattern="[A-Za-z][A-Za-z0-9]{2,23}" autocomplete="nickname" placeholder="Letters only or letters + numbers"><small class="muted">3–24 characters · Letters only, or letters with numbers · No spaces or special characters · Must be unique</small><button class="btn" id="saveNick">Confirm nickname</button><div class="notice" id="nickNotice"></div></section><section id="roomsPanel" class="panel hidden"><h2 id="roomHeading">Choose a chatroom</h2><p class="muted" id="nickStatus"></p><div class="rooms"><button class="room" data-room="tamil"><span>🪔</span><strong>Tamil</strong><small>தமிழில் உரையாடலாம்</small></button><button class="room" data-room="hindi"><span>🌼</span><strong>Hindi</strong><small>हिंदी में बातचीत करें</small></button><button class="room" data-room="music-fun"><span>🎵</span><strong>Music &amp; Fun</strong><small>Music, fun and casual chat</small></button></div><div class="notice" id="roomNotice"></div></section><section id="chatPanel" class="panel hidden"><button class="btn" id="backRooms">← All chatrooms</button><h2 id="chatTitle"></h2><div class="chatbox" id="messages"></div><div class="send"><input class="field" id="messageText" maxlength="2000" placeholder="Write a message…"><button class="btn" id="sendMessage">Send</button></div><div class="notice" id="chatNotice"></div></section></div><footer class="footer"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="community-rules.html">Rules &amp; Regulations</a><p>© 2027 SOORIYAN</p></footer>
+
+.social-actions{display:flex;gap:8px;align-items:center}.social-btn{border:1px solid #b18b4d;border-radius:22px;background:#17120b;color:#e8d19a;padding:9px 12px;cursor:pointer;font-size:12px}.avatar-small{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid #c8a45e;background:#2a2116}.avatar-fallback{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#332719;color:#e8c986;border:1px solid #c8a45e;font-weight:bold}.social-panel{position:fixed;z-index:20;right:12px;top:88px;bottom:18px;width:min(340px,82vw);background:linear-gradient(160deg,#1b160f,#090807);border:1px solid #82643b;border-radius:16px;box-shadow:-16px 10px 55px #000b;padding:14px;overflow:auto;transform:translateX(calc(100% + 24px));transition:transform .25s ease}.social-panel.open{transform:translateX(0)}.social-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.social-head h3{font:24px Georgia,serif;color:#e8d19a;margin:5px 0 12px}.social-close{border:0;background:transparent;color:#e8d19a;font-size:24px;cursor:pointer}.social-tabs{display:flex;gap:6px;margin:8px 0 14px}.social-tabs button{flex:1;border:1px solid #584329;background:#100e0a;color:#d8c7a6;border-radius:18px;padding:8px 5px;font-size:11px}.social-tabs button.active{background:#c9a55e;color:#171109}.person-row{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid #ffffff14}.person-main{flex:1;min-width:0}.person-main strong{display:block;color:#eee2c8;font-size:13px;overflow-wrap:anywhere}.person-main small{color:#a99d8b;font-size:11px}.person-actions{display:flex;gap:5px}.mini-btn{border:1px solid #8d6b3e;background:#17120b;color:#e8c986;border-radius:15px;padding:6px 8px;font-size:10px;cursor:pointer}.mini-btn:disabled{opacity:.5}.social-note{font-size:12px;color:#e8c986;min-height:18px;margin:6px 0}.dm-panel{position:fixed;z-index:21;right:calc(min(340px,82vw) + 22px);top:88px;bottom:18px;width:min(390px,calc(100vw - 45px));background:#100e0a;border:1px solid #82643b;border-radius:16px;box-shadow:0 12px 45px #000b;padding:14px;display:none;flex-direction:column}.dm-panel.open{display:flex}.dm-messages{flex:1;min-height:100px;overflow:auto;border:1px solid #49371f;border-radius:10px;padding:10px;margin:10px 0}.dm-compose{display:flex;gap:6px}.dm-compose input{flex:1;min-width:0;margin:0}.dm-compose button{flex-shrink:0}.dm-bubble{padding:8px 10px;margin:6px 0;border-radius:10px;background:#21190f;overflow-wrap:anywhere}.dm-bubble.mine{background:#3a2a16;margin-left:20px}.dm-bubble small{display:block;color:#ad9b7e;font-size:10px}.avatar-tools{display:flex;align-items:center;gap:9px;margin:10px 0;padding:9px;border:1px solid #49371f;border-radius:10px}.avatar-tools input{max-width:190px;color:#cdbd9e;font-size:11px}@media(max-width:650px){.social-panel{top:78px;bottom:12px;right:7px;width:82vw}.dm-panel{top:78px;bottom:12px;right:calc(82vw + 14px);width:calc(100vw - 82vw - 24px);min-width:220px}.social-btn{padding:8px 9px;font-size:11px}}
+</style></head><body><div class="wrap"><header class="top"><a class="brand" href="community-portal.html">SOORIYAN</a><div class="social-actions"><button class="social-btn hidden" id="avatarBtn">📷 DP</button><input class="hidden" type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp,image/gif"><button class="social-btn hidden" id="onlineToggle">Online members</button><a href="community-portal.html">← Portal</a></div></header><section class="hero"><div class="muted">SOORIYAN · LIVE CONVERSATIONS</div><h1>Chatrooms</h1><p class="muted">Choose a room, meet people and keep conversations respectful.</p></section><section id="loginPanel" class="panel hidden"><h2>Log in to enter Chatrooms</h2><p class="muted">Use the same SOORIYAN Community account. New members can register from the Community page.</p><a class="btn" href="community.html?next=chatrooms.html">Community Login / Register</a></section><section id="pendingPanel" class="panel hidden"><h2>Membership approval required</h2><p>Your community membership must be approved before entering chatrooms.</p><a class="btn" href="community.html">Open Community</a></section><section id="nickPanel" class="panel hidden"><h2>Choose your chat nickname</h2><p class="muted">Your nickname is separate from your public profile name. Once selected, it cannot be changed for three months.</p><label for="nick">Chat nickname</label><input class="field" id="nick" maxlength="24" minlength="3" pattern="[A-Za-z][A-Za-z0-9]{2,23}" autocomplete="nickname" placeholder="Letters only or letters + numbers"><small class="muted">3–24 characters · Letters only, or letters with numbers · No spaces or special characters · Must be unique</small><button class="btn" id="saveNick">Confirm nickname</button><div class="notice" id="nickNotice"></div></section><section id="roomsPanel" class="panel hidden"><h2 id="roomHeading">Choose a chatroom</h2><p class="muted" id="nickStatus"></p><div class="rooms"><button class="room" data-room="tamil"><span>🪔</span><strong>Tamil</strong><small>தமிழில் உரையாடலாம்</small></button><button class="room" data-room="hindi"><span>🌼</span><strong>Hindi</strong><small>हिंदी में बातचीत करें</small></button><button class="room" data-room="music-fun"><span>🎵</span><strong>Music &amp; Fun</strong><small>Music, fun and casual chat</small></button></div><div class="notice" id="roomNotice"></div></section><section id="chatPanel" class="panel hidden"><button class="btn" id="backRooms">← All chatrooms</button><h2 id="chatTitle"></h2><div class="chatbox" id="messages"></div><div class="send"><input class="field" id="messageText" maxlength="2000" placeholder="Write a message…"><button class="btn" id="sendMessage">Send</button></div><div class="notice" id="chatNotice"></div></section></div>
+<aside class="social-panel" id="socialPanel" aria-label="Online members and friends">
+ <div class="social-head"><h3>Community</h3><button class="social-close" id="closeSocial" aria-label="Close members panel">×</button></div>
+ <div class="avatar-tools"><img id="myAvatar" class="avatar-small" alt="Your profile picture" src=""><div><strong id="myChatNick">Your chat profile</strong><br><small class="muted">Profile picture</small></div></div>
+ <div class="social-tabs"><button class="active" data-social-tab="online">Online</button><button data-social-tab="friends">Friends</button><button data-social-tab="requests">Requests</button></div>
+ <div id="socialList"></div><div class="social-note" id="socialNote"></div>
+</aside>
+<section class="dm-panel" id="dmPanel" aria-label="Direct messages">
+ <div class="social-head"><h3 id="dmTitle">Direct message</h3><button class="social-close" id="closeDM" aria-label="Close direct messages">×</button></div>
+ <div class="dm-messages" id="dmMessages"></div>
+ <div class="dm-compose"><input class="field" id="dmText" maxlength="2000" placeholder="Write a private message"><button class="btn" id="dmSend">Send</button></div>
+ <div class="social-note" id="dmNote"></div>
+</section>
+<footer class="footer"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="community-rules.html">Rules &amp; Regulations</a><p>© 2027 SOORIYAN</p></footer>
 <script>
 (function(){
 const SUPABASE_URL='https://vxdewhhbptsuycvxtugp.supabase.co',KEY='sb_publishable_tIu_36bdDT-ejbjeasBvJA_dYvJyurb';
@@ -16,9 +31,9 @@ async function start(){
  const {data:nick,error:ne}=await db.from('chat_nicknames').select('nickname,locked_until').eq('user_id',user.id).maybeSingle();
  if(ne){$('roomNotice').textContent=ne.message;show('roomsPanel');return;}
  if(!nick){show('nickPanel');return;}
- nickname=nick.nickname;$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked until '+new Date(nick.locked_until).toLocaleDateString();show('roomsPanel');
+ nickname=nick.nickname;$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked until '+new Date(nick.locked_until).toLocaleDateString();show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();startPresence();
 }
-$('saveNick').onclick=async()=>{const name=$('nick').value.trim();$('saveNick').disabled=true;const {data,error}=await db.rpc('soory_set_chat_nickname',{p_nickname:name});$('saveNick').disabled=false;if(error){$('nickNotice').textContent=error.message;return;}nickname=data?.[0]?.nickname||name;hide('nickPanel');$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked for three months';show('roomsPanel');};
+$('saveNick').onclick=async()=>{const name=$('nick').value.trim();$('saveNick').disabled=true;const {data,error}=await db.rpc('soory_set_chat_nickname',{p_nickname:name});$('saveNick').disabled=false;if(error){$('nickNotice').textContent=error.message;return;}nickname=data?.[0]?.nickname||name;hide('nickPanel');$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked for three months';show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();startPresence();};
 async function loadRoom(slug){if(!rooms[slug])return;currentRoom=slug;const {data:room,error}=await db.from('chat_rooms').select('id,name,icon').eq('slug',slug).eq('is_active',true).single();if(error){$('roomNotice').textContent=error.message;return;}currentRoom={slug,id:room.id,name:room.name};$('chatTitle').textContent=room.icon+' '+room.name;hide('roomsPanel');show('chatPanel');await loadMessages();if(subscription)await db.removeChannel(subscription);subscription=db.channel('chat-'+room.id).on('postgres_changes',{event:'*',schema:'public',table:'chat_messages',filter:'room_id=eq.'+room.id},()=>loadMessages()).subscribe();}
 async function loadMessages(){if(!currentRoom)return;const {data,error}=await db.from('chat_messages').select('id,user_id,body,created_at').eq('room_id',currentRoom.id).is('deleted_at',null).order('created_at',{ascending:true}).limit(100);if(error){$('chatNotice').textContent=error.message;return;}const ids=[...new Set((data||[]).map(x=>x.user_id))];const {data:nicks}=ids.length?await db.from('chat_nicknames').select('user_id,nickname').in('user_id',ids):{data:[]};const map=new Map((nicks||[]).map(x=>[x.user_id,x.nickname]));$('messages').innerHTML=(data||[]).map(m=>'<div class="msg"><b>'+escapeHtml(map.get(m.user_id)||'Member')+'</b> · <small>'+new Date(m.created_at).toLocaleTimeString()+'</small><div>'+escapeHtml(m.body)+'</div></div>').join('')||'<p class="muted">Be the first to start a conversation.</p>';$('messages').scrollTop=$('messages').scrollHeight;}
 function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -26,6 +41,115 @@ document.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',(
 $('sendMessage').onclick=async()=>{if(!currentRoom)return;const body=$('messageText').value.trim();if(!body)return;$('sendMessage').disabled=true;const {error}=await db.from('chat_messages').insert({room_id:currentRoom.id,user_id:user.id,body});$('sendMessage').disabled=false;if(error){$('chatNotice').textContent=error.message;return;}$('messageText').value='';await loadMessages();};
 $('messageText').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendMessage').click()});
 $('backRooms').onclick=()=>{if(subscription)db.removeChannel(subscription);subscription=null;currentRoom=null;hide('chatPanel');show('roomsPanel')};
+
+async function loadMyAvatar(){
+ const {data:profile}=await db.from('forum_profiles').select('avatar_url,display_name').eq('user_id',user.id).maybeSingle();
+ const img=$('myAvatar');if(profile&&profile.avatar_url){img.src=profile.avatar_url;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}
+ $('myChatNick').textContent=nickname||profile?.display_name||'Chat profile';
+}
+$('avatarBtn').onclick=()=>$('avatarFile').click();
+$('avatarFile').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>5*1024*1024){$('socialNote').textContent='Choose a JPG, PNG, WEBP or GIF image under 5 MB.';return;}
+ $('socialNote').textContent='Uploading profile picture…';
+ const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];
+ const path=user.id+'/chat-avatar-'+Date.now()+'.'+ext;
+ const {error:upErr}=await db.storage.from('sooriyan-community-media').upload(path,file,{upsert:true,contentType:file.type});
+ if(upErr){$('socialNote').textContent=upErr.message;return;}
+ const {data:urlData}=db.storage.from('sooriyan-community-media').getPublicUrl(path);
+ const {error:saveErr}=await db.from('forum_profiles').update({avatar_url:urlData.publicUrl}).eq('user_id',user.id);
+ if(saveErr){$('socialNote').textContent=saveErr.message;return;}
+ await loadMyAvatar();$('socialNote').textContent='Profile picture updated.';e.target.value='';
+};
+let presenceChannel=null,onlineUsers=[],socialTab='online',dmPeer=null,dmSubscription=null;
+function openSocial(){ $('socialPanel').classList.add('open');$('onlineToggle').setAttribute('aria-expanded','true');renderSocialList();}
+function closeSocial(){ $('socialPanel').classList.remove('open');$('onlineToggle').setAttribute('aria-expanded','false');}
+$('onlineToggle').onclick=()=>{$('socialPanel').classList.contains('open')?closeSocial():openSocial()};
+$('closeSocial').onclick=closeSocial;
+document.querySelectorAll('[data-social-tab]').forEach(b=>b.onclick=()=>{socialTab=b.dataset.socialTab;document.querySelectorAll('[data-social-tab]').forEach(x=>x.classList.toggle('active',x===b));renderSocialList();});
+function initials(n){return String(n||'?').trim().slice(0,1).toUpperCase();}
+function personHtml(p,actions){
+ const pic=p.avatar_url?'<img class="avatar-small" src="'+escapeHtml(p.avatar_url)+'" alt="">':'<span class="avatar-fallback">'+escapeHtml(initials(p.nickname))+'</span>';
+ return '<div class="person-row">'+pic+'<div class="person-main"><strong>'+escapeHtml(p.nickname||'Member')+'</strong><small>'+escapeHtml(p.display_name||'SOORIYAN member')+'</small></div><div class="person-actions">'+actions+'</div></div>';
+}
+async function profileMap(ids){
+ if(!ids.length)return new Map();
+ const [n,p]=await Promise.all([
+  db.from('chat_nicknames').select('user_id,nickname').in('user_id',ids),
+  db.from('forum_profiles').select('user_id,display_name,avatar_url').in('user_id',ids)
+ ]);
+ const nm=new Map((n.data||[]).map(x=>[x.user_id,x]));
+ const pm=new Map((p.data||[]).map(x=>[x.user_id,x]));
+ return new Map(ids.map(id=>[id,{user_id:id,nickname:nm.get(id)?.nickname||'Member',display_name:pm.get(id)?.display_name||'',avatar_url:pm.get(id)?.avatar_url||''}]));
+}
+async function loadFriendRows(){
+ const {data,error}=await db.from('chat_friend_requests').select('id,requester_id,recipient_id,status,created_at').or('requester_id.eq.'+user.id+',recipient_id.eq.'+user.id).order('created_at',{ascending:false}).limit(100);
+ if(error){$('socialNote').textContent=error.message;return [];}
+ const ids=[...new Set((data||[]).map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id))];
+ const pm=await profileMap(ids);
+ return (data||[]).map(x=>({...x,person:pm.get(x.requester_id===user.id?x.recipient_id:x.requester_id)}));
+}
+async function renderSocialList(){
+ const host=$('socialList');host.innerHTML='<p class="muted">Loading…</p>';
+ if(socialTab==='online'){
+  const uniq=new Map();onlineUsers.forEach(p=>{if(p.userId&&p.userId!==user.id&&!uniq.has(p.userId))uniq.set(p.userId,p)});
+  const ids=[...uniq.keys()],pm=await profileMap(ids);
+  host.innerHTML=ids.length?ids.map(id=>{const p={...pm.get(id),...uniq.get(id)};return personHtml(p,'<button class="mini-btn" data-add="'+id+'">Add friend</button>')}).join(''):'<p class="muted">No other members online right now.</p>';
+  host.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>sendFriendRequest(b.dataset.add));
+ }else{
+  const rows=await loadFriendRows();
+  if(socialTab==='friends'){
+   const friends=rows.filter(x=>x.status==='accepted');
+   host.innerHTML=friends.length?friends.map(x=>personHtml(x.person,'<button class="mini-btn" data-dm="'+x.person.user_id+'">Message</button>')).join(''):'<p class="muted">No friends yet. Add someone from Online.</p>';
+   host.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>openDM(b.dataset.dm));
+  }else{
+   const incoming=rows.filter(x=>x.status==='pending'&&x.recipient_id===user.id);
+   const outgoing=rows.filter(x=>x.status==='pending'&&x.requester_id===user.id);
+   host.innerHTML=(incoming.map(x=>personHtml(x.person,'<button class="mini-btn" data-accept="'+x.id+'">Accept</button>')).join('')||'')+(outgoing.map(x=>personHtml(x.person,'<small>Sent</small>')).join('')||'')||'<p class="muted">No friend requests.</p>';
+   host.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.accept,'accepted'));
+  }
+ }
+}
+async function sendFriendRequest(id){
+ const {error}=await db.from('chat_friend_requests').insert({requester_id:user.id,recipient_id:id});
+ $('socialNote').textContent=error?(error.code==='23505'?'Friend request already exists or you are already friends.':error.message):'Friend request sent.';
+ if(!error){socialTab='requests';document.querySelectorAll('[data-social-tab]').forEach(x=>x.classList.toggle('active',x.dataset.socialTab==='requests'));await renderSocialList();}
+}
+async function respondFriendRequest(id,status){
+ const {error}=await db.from('chat_friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('recipient_id',user.id).eq('status','pending');
+ $('socialNote').textContent=error?error.message:(status==='accepted'?'Friend request accepted.':'Request updated.');
+ await renderSocialList();
+}
+function startPresence(){
+ presenceChannel=db.channel('sooriyan-chat-online');
+ presenceChannel.on('presence',{event:'sync'},()=>{const state=presenceChannel.presenceState();onlineUsers=Object.values(state).flat();if($('socialPanel').classList.contains('open')&&socialTab==='online')renderSocialList();});
+ presenceChannel.subscribe(async status=>{if(status==='SUBSCRIBED'){await presenceChannel.track({userId:user.id,nickname:nickname,avatarUrl:await getAvatarUrl(),onlineAt:new Date().toISOString()});}});
+}
+async function getAvatarUrl(){const {data}=await db.from('forum_profiles').select('avatar_url').eq('user_id',user.id).maybeSingle();return data?.avatar_url||'';}
+async function openDM(peerId){
+ const rows=await loadFriendRows();
+ const isFriend=rows.some(x=>x.status==='accepted'&&(x.requester_id===peerId||x.recipient_id===peerId));
+ if(!isFriend){$('socialNote').textContent='You can message members after they accept your friend request.';return;}
+ const pm=await profileMap([peerId]);dmPeer=pm.get(peerId);$('dmTitle').textContent='Message · '+(dmPeer?.nickname||'Friend');$('dmPanel').classList.add('open');await loadDMs();
+ if(dmSubscription)await db.removeChannel(dmSubscription);
+ dmSubscription=db.channel('dm-'+[user.id,peerId].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_direct_messages'},payload=>{if(payload.new&&(payload.new.sender_id===peerId||payload.new.sender_id===user.id))loadDMs();}).subscribe();
+}
+async function loadDMs(){
+ if(!dmPeer)return;
+ const peerId=dmPeer.user_id;
+ const {data,error}=await db.from('chat_direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+peerId+'),and(sender_id.eq.'+peerId+',recipient_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);
+ if(error){$('dmNote').textContent=error.message;return;}
+ $('dmMessages').innerHTML=(data||[]).map(m=>'<div class="dm-bubble '+(m.sender_id===user.id?'mine':'')+'">'+escapeHtml(m.body)+'<small>'+(m.sender_id===user.id?'You':escapeHtml(dmPeer.nickname))+' · '+new Date(m.created_at).toLocaleTimeString()+'</small></div>').join('')||'<p class="muted">Start a private conversation.</p>';
+ $('dmMessages').scrollTop=$('dmMessages').scrollHeight;
+}
+$('dmSend').onclick=async()=>{
+ if(!dmPeer)return;const body=$('dmText').value.trim();if(!body)return;
+ $('dmSend').disabled=true;const {error}=await db.from('chat_direct_messages').insert({sender_id:user.id,recipient_id:dmPeer.user_id,body});$('dmSend').disabled=false;
+ if(error){$('dmNote').textContent=error.message;return;}$('dmText').value='';await loadDMs();
+};
+$('dmText').addEventListener('keydown',e=>{if(e.key==='Enter')$('dmSend').click()});
+$('closeDM').onclick=()=>{$('dmPanel').classList.remove('open');dmPeer=null;if(dmSubscription)db.removeChannel(dmSubscription);dmSubscription=null;};
+
 start();
 })();
 </script></body></html>
