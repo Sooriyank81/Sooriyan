@@ -136,20 +136,34 @@ async function loadMyAvatar(){
  const img=$('myAvatar');if(profile?.chat_avatar_url){img.src=profile.chat_avatar_url;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}
  $('myChatNick').textContent=nickname||profile?.display_name||'Chat profile';
 }
-$('avatarBtn').onclick=()=>$('avatarFile').click();
-$('avatarFile').onchange=async e=>{
- const file=e.target.files?.[0];if(!file)return;
- if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>5*1024*1024){$('socialNote').textContent='Choose a JPG, PNG, WEBP or GIF image under 5 MB.';return;}
- $('socialNote').textContent='Uploading profile picture…';
- const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];
- const path=user.id+'/chat-avatar-'+Date.now()+'.'+ext;
- const {error:upErr}=await db.storage.from('sooriyan-community-media').upload(path,file,{upsert:true,contentType:file.type});
- if(upErr){$('socialNote').textContent=upErr.message;return;}
- const {data:urlData}=db.storage.from('sooriyan-community-media').getPublicUrl(path);
- const {error:saveErr}=await db.from('forum_profiles').update({chat_avatar_url:urlData.publicUrl}).eq('user_id',user.id);
- if(saveErr){$('socialNote').textContent=saveErr.message;return;}
- await loadMyAvatar();$('socialNote').textContent='Profile picture updated.';e.target.value='';
-};
+async function uploadSooryAvatar(file,column,label){
+ const note=$('socialNote');
+ try{
+  if(!file)return;
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){note.textContent='Please choose a JPG, PNG, WEBP or GIF image.';return;}
+  if(file.size>5*1024*1024){note.textContent='Image must be 5 MB or smaller.';return;}
+  note.textContent='Uploading '+label+'…';
+  const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1];
+  const path=user.id+'/'+column+'-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  const {error:upErr}=await db.storage.from('sooriyan-community-media').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
+  if(upErr)throw new Error('Storage upload failed: '+upErr.message);
+  const {data:urlData}=db.storage.from('sooriyan-community-media').getPublicUrl(path);
+  const {data:updated,error:saveErr}=await db.from('forum_profiles').update({[column]:urlData.publicUrl}).eq('user_id',user.id).select('user_id').maybeSingle();
+  if(saveErr)throw new Error('Picture uploaded but profile save failed: '+saveErr.message);
+  if(!updated)throw new Error('Picture uploaded, but your profile row was not found. Please sign out and sign in again.');
+  if(column==='chat_avatar_url')await loadMyAvatar();
+  if(column==='avatar_url')await renderSocialList();
+  note.textContent=label+' updated successfully.';
+ }catch(err){note.textContent=err?.message||'Upload failed. Please try again.';}
+}
+$('avatarBtn').addEventListener('click',()=> $('avatarFile').click());
+$('avatarFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];await uploadSooryAvatar(file,'chat_avatar_url','Chatroom DP');e.target.value='';
+});
+$('communityAvatarBtn').addEventListener('click',()=> $('communityAvatarFile').click());
+$('communityAvatarFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];await uploadSooryAvatar(file,'avatar_url','Community DP');e.target.value='';
+});
 let presenceChannel=null,onlineUsers=[],socialTab='online',dmPeer=null,dmSubscription=null;
 function openSocial(){ $('socialPanel').classList.add('open');$('onlineToggle').setAttribute('aria-expanded','true');renderSocialList();}
 function closeSocial(){ $('socialPanel').classList.remove('open');$('onlineToggle').setAttribute('aria-expanded','false');}
