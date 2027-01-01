@@ -9,14 +9,17 @@
 .chat-attachment{margin-top:7px}.chat-attachment img{display:block;max-width:min(100%,420px);max-height:340px;object-fit:contain;border:1px solid #594426;border-radius:10px}
 .youtube-embed{position:relative;width:min(100%,520px);aspect-ratio:16/9;margin-top:9px;border:1px solid #594426;border-radius:10px;overflow:hidden;background:#000}.youtube-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .chat-message-author{display:flex;align-items:center;gap:7px;margin-bottom:4px}.chat-message-author .chat-message-avatar{margin-left:auto;width:30px;height:30px}.chat-message-avatar{width:27px;height:27px;border-radius:50%;object-fit:cover;border:1px solid #b18b4d;flex-shrink:0}.chat-message-fallback{display:inline-flex;align-items:center;justify-content:center;background:#332719;color:#e8c986;font-size:11px;font-weight:bold}
-.native-file-picker{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;display:block!important;pointer-events:none!important}.member-dp-button{border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;flex:0 0 auto}.member-dp-button .avatar-small{width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid #b18b4d}.member-dp-button .avatar-fallback{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}.person-main .role-emblem{margin-left:5px;margin-right:0}</style></head><body><div class="wrap"><header class="top"><a class="brand" href="community-portal.html">SOORIYAN</a><div class="social-actions"><button class="social-btn hidden" id="avatarBtn">📷 DP</button><input class="hidden" type="file" id="avatarFile" class="native-file-picker" accept="image/png,image/jpeg,image/webp,image/gif"><button class="social-btn hidden" id="onlineToggle">Online members</button><a href="community-portal.html">← Portal</a></div></header><section class="hero"><div class="muted">SOORIYAN · LIVE CONVERSATIONS</div><h1>Chatrooms</h1><p class="muted">Choose a room, meet people and keep conversations respectful.</p></section><section id="loginPanel" class="panel hidden"><h2>Log in to enter Chatrooms</h2><p class="muted">Use the same SOORIYAN Community account. New members can register from the Community page.</p><a class="btn" href="community.html?next=chatrooms.html">Community Login / Register</a></section><section id="pendingPanel" class="panel hidden"><h2>Membership approval required</h2><p>Your community membership must be approved before entering chatrooms.</p><a class="btn" href="community.html">Open Community</a></section><section id="nickPanel" class="panel hidden"><h2>Choose your chat nickname</h2><p class="muted">Your nickname is separate from your public profile name. Once selected, it cannot be changed for three months.</p><label for="nick">Chat nickname</label><input class="field" id="nick" maxlength="24" minlength="3" pattern="[A-Za-z][A-Za-z0-9]{2,23}" autocomplete="nickname" placeholder="Letters only or letters + numbers"><small class="muted">3–24 characters · Letters only, or letters with numbers · No spaces or special characters · Must be unique</small><button class="btn" id="saveNick">Confirm nickname</button><div class="notice" id="nickNotice"></div></section><section id="roomsPanel" class="panel hidden"><h2 id="roomHeading">Choose a chatroom</h2><p class="muted" id="nickStatus"></p><div class="rooms"><button class="room" data-room="tamil"><span>🪔</span><strong>Tamil</strong><small>தமிழில் உரையாடலாம்</small></button><button class="room" data-room="hindi"><span>🌼</span><strong>Hindi</strong><small>हिंदी में बातचीत करें</small></button><button class="room" data-room="music-fun"><span>🎵</span><strong>Music &amp; Fun</strong><small>Music, fun and casual chat</small></button></div><div class="notice" id="roomNotice"></div></section><section id="chatPanel" class="panel hidden"><button class="btn" id="backRooms">← All chatrooms</button><h2 id="chatTitle"></h2><div class="chatbox" id="messages"></div><div class="send-wrap"><div class="send"><input class="field" id="messageText" maxlength="2000" placeholder="Write a message…"><button class="dot-btn" id="composerToggle" type="button" title="Font, colour, size and emoji options" aria-label="Message formatting options" aria-expanded="false">⋮</button><button class="btn" id="sendMessage">Send</button></div><div class="composer-tools" id="composerTools"><label>Font colour <select id="fontColor"><option value="#eee8dc">Default</option><option value="#ffffff">White</option><option value="#e8c986">Gold</option><option value="#ffb4a2">Rose</option><option value="#a8d8ff">Blue</option><option value="#b9e6b2">Green</option><option value="#d8b4fe">Violet</option></select></label><label>Size <select id="fontSize"><option value="12">Small</option><option value="14" selected>Normal</option><option value="16">Large</option><option value="18">Larger</option><option value="20">Extra large</option><option value="24">Huge</option></select></label><div class="emoji-picks"><button type="button" id="galleryBtn" title="Upload image or GIF">▧</button><input class="hidden" type="file" id="chatMediaFile" class="native-file-picker" accept="image/png,image/jpeg,image/webp,image/gif"><button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="🥳">🥳</button></div></div></div><div class="notice" id="chatNotice"></div></section></div>
+.native-file-picker{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;display:block!important;pointer-events:none!important}.member-dp-button{border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%;flex:0 0 auto}.member-dp-button .avatar-small{width:42px;height:42px;object-fit:cover;border-radius:50%;border:1px solid #b18b4d}.member-dp-button .avatar-fallback{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}.person-main .role-emblem{margin-left:5px;margin-right:0}
+.notify-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#a83232;color:#fff;font-size:10px;font-weight:bold;margin-left:3px}
+.notify-panel{z-index:25}.notify-item{display:block;width:100%;text-align:left;background:#17120b;color:#e8d19a;border:1px solid #49371f;border-radius:10px;padding:10px;margin:8px 0}.notify-item p{font-size:12px;color:#c7b99e;margin:5px 0 8px}.notify-dm{cursor:pointer}.notify-item .mini-btn{margin-right:5px}
+</style></head><body><div class="wrap"><header class="top"><a class="brand" href="community-portal.html">SOORIYAN</a><div class="social-actions"><button class="social-btn hidden" id="avatarBtn">📷 DP</button><input class="hidden" type="file" id="avatarFile" class="native-file-picker" accept="image/png,image/jpeg,image/webp,image/gif"><button class="social-btn hidden" id="notifyToggle" type="button" aria-label="Notifications">♧ <span id="notifyBadge" class="notify-badge hidden">0</span></button><button class="social-btn hidden" id="onlineToggle">Online members</button><a href="community-portal.html">← Portal</a></div></header><section class="hero"><div class="muted">SOORIYAN · LIVE CONVERSATIONS</div><h1>Chatrooms</h1><p class="muted">Choose a room, meet people and keep conversations respectful.</p></section><section id="loginPanel" class="panel hidden"><h2>Log in to enter Chatrooms</h2><p class="muted">Use the same SOORIYAN Community account. New members can register from the Community page.</p><a class="btn" href="community.html?next=chatrooms.html">Community Login / Register</a></section><section id="pendingPanel" class="panel hidden"><h2>Membership approval required</h2><p>Your community membership must be approved before entering chatrooms.</p><a class="btn" href="community.html">Open Community</a></section><section id="nickPanel" class="panel hidden"><h2>Choose your chat nickname</h2><p class="muted">Your nickname is separate from your public profile name. Once selected, it cannot be changed for three months.</p><label for="nick">Chat nickname</label><input class="field" id="nick" maxlength="24" minlength="3" pattern="[A-Za-z][A-Za-z0-9]{2,23}" autocomplete="nickname" placeholder="Letters only or letters + numbers"><small class="muted">3–24 characters · Letters only, or letters with numbers · No spaces or special characters · Must be unique</small><button class="btn" id="saveNick">Confirm nickname</button><div class="notice" id="nickNotice"></div></section><section id="roomsPanel" class="panel hidden"><h2 id="roomHeading">Choose a chatroom</h2><p class="muted" id="nickStatus"></p><div class="rooms"><button class="room" data-room="tamil"><span>🪔</span><strong>Tamil</strong><small>தமிழில் உரையாடலாம்</small></button><button class="room" data-room="hindi"><span>🌼</span><strong>Hindi</strong><small>हिंदी में बातचीत करें</small></button><button class="room" data-room="music-fun"><span>🎵</span><strong>Music &amp; Fun</strong><small>Music, fun and casual chat</small></button></div><div class="notice" id="roomNotice"></div></section><section id="chatPanel" class="panel hidden"><button class="btn" id="backRooms">← All chatrooms</button><h2 id="chatTitle"></h2><div class="chatbox" id="messages"></div><div class="send-wrap"><div class="send"><input class="field" id="messageText" maxlength="2000" placeholder="Write a message…"><button class="dot-btn" id="composerToggle" type="button" title="Font, colour, size and emoji options" aria-label="Message formatting options" aria-expanded="false">⋮</button><button class="btn" id="sendMessage">Send</button></div><div class="composer-tools" id="composerTools"><label>Font colour <select id="fontColor"><option value="#eee8dc">Default</option><option value="#ffffff">White</option><option value="#e8c986">Gold</option><option value="#ffb4a2">Rose</option><option value="#a8d8ff">Blue</option><option value="#b9e6b2">Green</option><option value="#d8b4fe">Violet</option></select></label><label>Size <select id="fontSize"><option value="12">Small</option><option value="14" selected>Normal</option><option value="16">Large</option><option value="18">Larger</option><option value="20">Extra large</option><option value="24">Huge</option></select></label><div class="emoji-picks"><button type="button" id="galleryBtn" title="Upload image or GIF">▧</button><input class="hidden" type="file" id="chatMediaFile" class="native-file-picker" accept="image/png,image/jpeg,image/webp,image/gif"><button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="🥳">🥳</button></div></div></div><div class="notice" id="chatNotice"></div></section></div>
 <aside class="social-panel" id="socialPanel" aria-label="Online members and friends">
  <div class="social-head"><h3>Members online</h3><button class="social-close" id="closeSocial" aria-label="Close members panel">×</button></div>
  <div class="avatar-tools"><img id="myAvatar" class="avatar-small" alt="Your chatroom picture" src=""><div style="flex:1"><strong id="myChatNick">Your chat profile</strong><br><small class="muted">Chatroom picture</small></div></div>
- <div class="social-tabs"><button class="active" data-social-tab="online">Online</button><button data-social-tab="friends">Friends</button><button data-social-tab="requests">Requests</button></div>
  <div id="socialList"></div><div class="social-note" id="socialNote"></div>
 </aside>
 <div class="user-menu" id="userMenu"><button id="menuDM">✉ Direct message</button><button id="menuFriend">♧ Add to friends</button><button id="menuIgnore">🚫 Ignore user</button><button id="menuReport">⚑ Report user</button></div>
+<aside class="social-panel notify-panel" id="notifyPanel" aria-label="Notifications"><div class="social-head"><h3>Notifications</h3><button class="social-close" id="closeNotify" aria-label="Close notifications">×</button></div><div id="notifyList"><p class="muted">No new notifications.</p></div></aside>
 <section class="dm-panel" id="dmPanel" aria-label="Direct messages">
  <div class="social-head"><h3 id="dmTitle">Direct message</h3><button class="social-close" id="closeDM" aria-label="Close direct messages">×</button></div>
  <div class="dm-messages" id="dmMessages"></div>
@@ -39,9 +42,9 @@ async function start(){
  const {data:nick,error:ne}=await db.from('chat_nicknames').select('nickname,locked_until').eq('user_id',user.id).maybeSingle();
  if(ne){$('roomNotice').textContent=ne.message;show('roomsPanel');return;}
  if(!nick){show('nickPanel');return;}
- nickname=nick.nickname;$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked until '+new Date(nick.locked_until).toLocaleDateString();show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();startPresence();
+ nickname=nick.nickname;$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked until '+new Date(nick.locked_until).toLocaleDateString();show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();show('notifyToggle');startPresence();refreshNotifications();
 }
-$('saveNick').onclick=async()=>{const name=$('nick').value.trim();$('saveNick').disabled=true;const {data,error}=await db.rpc('soory_set_chat_nickname',{p_nickname:name});$('saveNick').disabled=false;if(error){$('nickNotice').textContent=error.message;return;}nickname=data?.[0]?.nickname||name;hide('nickPanel');$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked for three months';show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();startPresence();};
+$('saveNick').onclick=async()=>{const name=$('nick').value.trim();$('saveNick').disabled=true;const {data,error}=await db.rpc('soory_set_chat_nickname',{p_nickname:name});$('saveNick').disabled=false;if(error){$('nickNotice').textContent=error.message;return;}nickname=data?.[0]?.nickname||name;hide('nickPanel');$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked for three months';show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();show('notifyToggle');startPresence();refreshNotifications();};
 async function loadRoom(slug){if(!rooms[slug])return;currentRoom=slug;const {data:room,error}=await db.from('chat_rooms').select('id,name,icon').eq('slug',slug).eq('is_active',true).single();if(error){$('roomNotice').textContent=error.message;return;}currentRoom={slug,id:room.id,name:room.name};$('chatTitle').textContent=room.icon+' '+room.name;hide('roomsPanel');show('chatPanel');await loadMessages();if(subscription)await db.removeChannel(subscription);subscription=db.channel('chat-'+room.id).on('postgres_changes',{event:'*',schema:'public',table:'chat_messages',filter:'room_id=eq.'+room.id},()=>loadMessages()).subscribe();}
 async function loadMessages(){
  if(!currentRoom)return;
@@ -133,9 +136,14 @@ $('menuReport').onclick=async()=>{
  $('chatNotice').textContent=error?error.message:'Report submitted to the moderation team. Thank you.';
 };
 async function loadMyAvatar(){
- const {data:profile}=await db.from('forum_profiles').select('chat_avatar_url,display_name').eq('user_id',user.id).maybeSingle();
- const img=$('myAvatar');if(profile?.chat_avatar_url){img.src=profile.chat_avatar_url;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}
- $('myChatNick').textContent=nickname||profile?.display_name||'Chat profile';
+ const [profile,roleMap]=await Promise.all([
+  db.from('forum_profiles').select('chat_avatar_url,display_name').eq('user_id',user.id).maybeSingle(),
+  profileMap([user.id])
+ ]);
+ const img=$('myAvatar'),p=profile.data;
+ if(p?.chat_avatar_url){img.src=p.chat_avatar_url;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}
+ const role=roleMap.get(user.id),label=nickname||p?.display_name||'Chat profile';
+ $('myChatNick').innerHTML=escapeHtml(label)+(role?.emblem?' <span class="role-emblem">'+role.emblem+'</span>':'');
 }
 async function uploadSooryAvatar(file,column,label){
  const note=$('socialNote');
@@ -167,7 +175,6 @@ function openSocial(){ $('socialPanel').classList.add('open');$('onlineToggle').
 function closeSocial(){ $('socialPanel').classList.remove('open');$('onlineToggle').setAttribute('aria-expanded','false');}
 $('onlineToggle').onclick=()=>{$('socialPanel').classList.contains('open')?closeSocial():openSocial()};
 $('closeSocial').onclick=closeSocial;
-document.querySelectorAll('[data-social-tab]').forEach(b=>b.onclick=()=>{socialTab=b.dataset.socialTab;document.querySelectorAll('[data-social-tab]').forEach(x=>x.classList.toggle('active',x===b));renderSocialList();});
 function initials(n){return String(n||'?').trim().slice(0,1).toUpperCase();}
 function personHtml(p,actions){
  const pic=p.chat_avatar_url?'<img class="avatar-small" src="'+escapeHtml(p.chat_avatar_url)+'" alt="Open member options">':'<span class="avatar-fallback">'+escapeHtml(initials(p.nickname))+'</span>';
@@ -199,37 +206,20 @@ async function loadFriendRows(){
 }
 async function renderSocialList(){
  const host=$('socialList');host.innerHTML='<p class="muted">Loading…</p>';
- if(socialTab==='online'){
-  const uniq=new Map();onlineUsers.forEach(p=>{if(p.userId&&p.userId!==user.id&&!uniq.has(p.userId))uniq.set(p.userId,p)});
-  const ids=[...uniq.keys()],pm=await profileMap(ids);
-  host.innerHTML=ids.length?ids.map(id=>{const p={...pm.get(id),...uniq.get(id)};return personHtml(p,'<button class="mini-btn" data-actions="'+id+'">Options</button><button class="mini-btn" data-add="'+id+'">Add friend</button>')}).join(''):'<p class="muted">No other members online right now.</p>';
-  host.querySelectorAll('[data-actions]').forEach(b=>b.onclick=()=>openUserMenu(b.dataset.actions,b));
-  host.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>sendFriendRequest(b.dataset.add));
- }else{
-  const rows=await loadFriendRows();
-  if(socialTab==='friends'){
-   const friends=rows.filter(x=>x.status==='accepted');
-   host.innerHTML=friends.length?friends.map(x=>personHtml(x.person,'<button class="mini-btn" data-actions="'+x.person.user_id+'">Options</button><button class="mini-btn" data-dm="'+x.person.user_id+'">Message</button>')).join(''):'<p class="muted">No friends yet. Add someone from Online.</p>';
-   host.querySelectorAll('[data-actions]').forEach(b=>b.onclick=()=>openUserMenu(b.dataset.actions,b));
-   host.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>openDM(b.dataset.dm));
-  }else{
-   const incoming=rows.filter(x=>x.status==='pending'&&x.recipient_id===user.id);
-   const outgoing=rows.filter(x=>x.status==='pending'&&x.requester_id===user.id);
-   host.innerHTML=(incoming.map(x=>personHtml(x.person,'<button class="mini-btn" data-accept="'+x.id+'">Accept</button>')).join('')||'')+(outgoing.map(x=>personHtml(x.person,'<small>Sent</small>')).join('')||'')||'<p class="muted">No friend requests.</p>';
-   host.querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.accept,'accepted'));
-  }
- }
+ const uniq=new Map();onlineUsers.forEach(p=>{if(p.userId&&p.userId!==user.id&&!uniq.has(p.userId))uniq.set(p.userId,p)});
+ const ids=[...uniq.keys()],pm=await profileMap(ids);
+ host.innerHTML=ids.length?ids.map(id=>personHtml({...pm.get(id),...uniq.get(id)},'')).join(''):'<p class="muted">No other members online right now.</p>';
 }
 $('socialList').addEventListener('click',e=>{const b=e.target.closest('[data-user]');if(b)openUserMenu(b.dataset.user,b);});
 async function sendFriendRequest(id){
  const {error}=await db.from('chat_friend_requests').insert({requester_id:user.id,recipient_id:id});
  $('socialNote').textContent=error?(error.code==='23505'?'Friend request already exists or you are already friends.':error.message):'Friend request sent.';
- if(!error){socialTab='requests';document.querySelectorAll('[data-social-tab]').forEach(x=>x.classList.toggle('active',x.dataset.socialTab==='requests'));await renderSocialList();}
+ if(!error)await refreshNotifications();
 }
 async function respondFriendRequest(id,status){
  const {error}=await db.from('chat_friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('recipient_id',user.id).eq('status','pending');
  $('socialNote').textContent=error?error.message:(status==='accepted'?'Friend request accepted.':'Request updated.');
- await renderSocialList();
+ await refreshNotifications();
 }
 function startPresence(){
  presenceChannel=db.channel('sooriyan-chat-online');
@@ -241,13 +231,14 @@ async function openDM(peerId){
  const rows=await loadFriendRows();
  const isFriend=rows.some(x=>x.status==='accepted'&&(x.requester_id===peerId||x.recipient_id===peerId));
  if(!isFriend){$('socialNote').textContent='You can message members after they accept your friend request.';return;}
- const pm=await profileMap([peerId]);dmPeer=pm.get(peerId);$('dmTitle').textContent='Message · '+(dmPeer?.nickname||'Friend');$('dmPanel').classList.add('open');await loadDMs();
+ const pm=await profileMap([peerId]);dmPeer=pm.get(peerId);$('dmTitle').textContent='Message · '+(dmPeer?.nickname||'Friend');$('dmPanel').classList.add('open');await loadDMs();await refreshNotifications();
  if(dmSubscription)await db.removeChannel(dmSubscription);
  dmSubscription=db.channel('dm-'+[user.id,peerId].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_direct_messages'},payload=>{if(payload.new&&(payload.new.sender_id===peerId||payload.new.sender_id===user.id))loadDMs();}).subscribe();
 }
 async function loadDMs(){
  if(!dmPeer)return;
  const peerId=dmPeer.user_id;
+ await db.from('chat_direct_messages').update({read_at:new Date().toISOString()}).eq('recipient_id',user.id).eq('sender_id',peerId).is('read_at',null);
  const {data,error}=await db.from('chat_direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+user.id+',recipient_id.eq.'+peerId+'),and(sender_id.eq.'+peerId+',recipient_id.eq.'+user.id+')').order('created_at',{ascending:true}).limit(150);
  if(error){$('dmNote').textContent=error.message;return;}
  $('dmMessages').innerHTML=(data||[]).map(m=>'<div class="dm-bubble '+(m.sender_id===user.id?'mine':'')+'">'+escapeHtml(m.body)+'<small>'+(m.sender_id===user.id?'You':escapeHtml(dmPeer.nickname))+' · '+new Date(m.created_at).toLocaleTimeString()+'</small></div>').join('')||'<p class="muted">Start a private conversation.</p>';
@@ -256,10 +247,30 @@ async function loadDMs(){
 $('dmSend').onclick=async()=>{
  if(!dmPeer)return;const body=$('dmText').value.trim();if(!body)return;
  $('dmSend').disabled=true;const {error}=await db.from('chat_direct_messages').insert({sender_id:user.id,recipient_id:dmPeer.user_id,body});$('dmSend').disabled=false;
- if(error){$('dmNote').textContent=error.message;return;}$('dmText').value='';await loadDMs();
+ if(error){$('dmNote').textContent=error.message;return;}$('dmText').value='';await loadDMs();await refreshNotifications();
 };
 $('dmText').addEventListener('keydown',e=>{if(e.key==='Enter')$('dmSend').click()});
 $('closeDM').onclick=()=>{$('dmPanel').classList.remove('open');dmPeer=null;if(dmSubscription)db.removeChannel(dmSubscription);dmSubscription=null;};
+async function refreshNotifications(){
+ if(!user)return;
+ const [req,dm]=await Promise.all([
+  db.from('chat_friend_requests').select('id,requester_id,created_at').eq('recipient_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(20),
+  db.from('chat_direct_messages').select('id,sender_id,body,created_at').eq('recipient_id',user.id).is('read_at',null).order('created_at',{ascending:false}).limit(30)
+ ]);
+ const requests=req.data||[],messages=dm.data||[],count=requests.length+messages.length;
+ $('notifyBadge').textContent=String(count);$('notifyBadge').classList.toggle('hidden',!count);
+ const ids=[...new Set([...requests.map(x=>x.requester_id),...messages.map(x=>x.sender_id)])],pm=await profileMap(ids);
+ const host=$('notifyList');
+ const reqHtml=requests.map(x=>{const p=pm.get(x.requester_id)||{};return '<div class="notify-item"><strong>Friend request</strong><p>'+escapeHtml(p.nickname||p.display_name||'A member')+' sent you a friend request.</p><button class="mini-btn" data-accept-notify="'+x.id+'">Accept</button><button class="mini-btn" data-open-person="'+x.requester_id+'">View profile</button></div>';}).join('');
+ const dmHtml=messages.map(x=>{const p=pm.get(x.sender_id)||{};return '<button class="notify-item notify-dm" data-open-dm="'+x.sender_id+'"><strong>New direct message · '+escapeHtml(p.nickname||p.display_name||'Member')+'</strong><p>'+escapeHtml((x.body||'').slice(0,90))+'</p></button>';}).join('');
+ host.innerHTML=reqHtml+dmHtml||'<p class="muted">No new notifications.</p>';
+ host.querySelectorAll('[data-accept-notify]').forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.acceptNotify,'accepted'));
+ host.querySelectorAll('[data-open-dm]').forEach(b=>b.onclick=()=>{$('notifyPanel').classList.remove('open');openDM(b.dataset.openDm);});
+ host.querySelectorAll('[data-open-person]').forEach(b=>b.onclick=()=>{$('notifyPanel').classList.remove('open');openUserMenu(b.dataset.openPerson,b);});
+}
+$('notifyToggle').onclick=()=>{$('notifyPanel').classList.toggle('open');if($('notifyPanel').classList.contains('open'))refreshNotifications();};
+$('closeNotify').onclick=()=>$('notifyPanel').classList.remove('open');
+
 
 
 
