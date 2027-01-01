@@ -264,19 +264,7 @@ $('dmText').addEventListener('keydown',e=>{if(e.key==='Enter')$('dmSend').click(
 $('closeDM').onclick=()=>{$('dmPanel').classList.remove('open');dmPeer=null;if(dmSubscription)db.removeChannel(dmSubscription);dmSubscription=null;};
 
 
-$('communityAvatarBtn').onclick=()=>$('communityAvatarFile').click();
-$('communityAvatarFile').onchange=async e=>{
- const file=e.target.files?.[0];if(!file)return;
- if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>5*1024*1024){$('socialNote').textContent='Choose JPG, PNG, WEBP or GIF under 5 MB.';return;}
- $('socialNote').textContent='Uploading community profile picture…';
- const ext=file.type==='image/jpeg'?'jpg':file.type.split('/')[1],path=user.id+'/community-avatar-'+Date.now()+'.'+ext;
- const {error:upErr}=await db.storage.from('sooriyan-community-media').upload(path,file,{upsert:true,contentType:file.type});
- if(upErr){$('socialNote').textContent=upErr.message;return;}
- const {data:urlData}=db.storage.from('sooriyan-community-media').getPublicUrl(path);
- const {error:saveErr}=await db.from('forum_profiles').update({avatar_url:urlData.publicUrl}).eq('user_id',user.id);
- $('socialNote').textContent=saveErr?saveErr.message:'Community profile picture updated.';
- e.target.value='';if(!saveErr)await renderSocialList();
-};
+
 $('galleryBtn').onclick=()=>$('chatMediaFile').click();
 $('chatMediaFile').onchange=async e=>{
  const file=e.target.files?.[0];if(!file||!currentRoom)return;
