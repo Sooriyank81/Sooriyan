@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/community",
+      "destination": "/community-portal.html"
+    },
+    {
+      "source": "/community/",
+      "destination": "/community-portal.html"
+    },
+    {
       "source": "/",
       "destination": "/community-portal.html"
     }
