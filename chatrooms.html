@@ -42,7 +42,7 @@ async function start(){
  const {data:nick,error:ne}=await db.from('chat_nicknames').select('nickname,locked_until').eq('user_id',user.id).maybeSingle();
  if(ne){$('roomNotice').textContent=ne.message;show('roomsPanel');return;}
  if(!nick){show('nickPanel');return;}
- nickname=nick.nickname;$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked until '+new Date(nick.locked_until).toLocaleDateString();show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();show('notifyToggle');startPresence();refreshNotifications();
+ nickname=nick.nickname;$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked until '+new Date(nick.locked_until).toLocaleDateString();show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();show('notifyToggle');startPresence();refreshNotifications();if(notificationChannel)db.removeChannel(notificationChannel);notificationChannel=db.channel('sooriyan-notifications-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_friend_requests',filter:'recipient_id=eq.'+user.id},()=>refreshNotifications()).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_direct_messages',filter:'recipient_id=eq.'+user.id},()=>refreshNotifications()).subscribe();
 }
 $('saveNick').onclick=async()=>{const name=$('nick').value.trim();$('saveNick').disabled=true;const {data,error}=await db.rpc('soory_set_chat_nickname',{p_nickname:name});$('saveNick').disabled=false;if(error){$('nickNotice').textContent=error.message;return;}nickname=data?.[0]?.nickname||name;hide('nickPanel');$('nickStatus').textContent='Chatting as '+nickname+' · Nickname locked for three months';show('roomsPanel');$('onlineToggle').classList.remove('hidden');$('avatarBtn').classList.remove('hidden');await loadMyAvatar();show('notifyToggle');startPresence();refreshNotifications();};
 async function loadRoom(slug){if(!rooms[slug])return;currentRoom=slug;const {data:room,error}=await db.from('chat_rooms').select('id,name,icon').eq('slug',slug).eq('is_active',true).single();if(error){$('roomNotice').textContent=error.message;return;}currentRoom={slug,id:room.id,name:room.name};$('chatTitle').textContent=room.icon+' '+room.name;hide('roomsPanel');show('chatPanel');await loadMessages();if(subscription)await db.removeChannel(subscription);subscription=db.channel('chat-'+room.id).on('postgres_changes',{event:'*',schema:'public',table:'chat_messages',filter:'room_id=eq.'+room.id},()=>loadMessages()).subscribe();}
@@ -68,7 +68,7 @@ async function loadMessages(){
   const profile=profiles.get(m.user_id)||{},name=names.get(m.user_id)||profile.display_name||'Member',emblem=emblemFor(m.user_id);
   const chatPic=profile.chat_avatar_url?'<img class="chat-message-avatar" src="'+escapeHtml(profile.chat_avatar_url)+'" alt="">':'<span class="chat-message-avatar chat-message-fallback">'+escapeHtml(initials(name))+'</span>';
   const media=m.media_url?'<div class="chat-attachment"><img loading="lazy" src="'+escapeHtml(m.media_url)+'" alt="'+(m.media_type==='gif'?'Shared GIF':'Shared image')+'"></div>':'';
-  return '<div class="msg '+(ignoredIds.has(m.user_id)?'ignored':'')+'"><div class="chat-message-author"><button class="msg-name" data-user="'+m.user_id+'">'+(emblem?'<span class="role-emblem">'+emblem+'</span> ':'')+escapeHtml(name)+'</button><small>'+new Date(m.created_at).toLocaleTimeString()+'</small>'+chatPic+'</div><div style="color:'+escapeHtml(m.font_color||'#eee8dc')+';font-size:'+Number(m.font_size||14)+'px">'+renderChatBody(m.body)+'</div>'+media+'</div>';
+  return '<div class="msg '+(ignoredIds.has(m.user_id)?'ignored':'')+'"><div class="chat-message-author"><button class="msg-name" data-user="'+m.user_id+'">'+escapeHtml(name)+(emblem?' <span class="role-emblem">'+emblem+'</span>':'')+'</button><small>'+new Date(m.created_at).toLocaleTimeString()+'</small>'+chatPic+'</div><div style="color:'+escapeHtml(m.font_color||'#eee8dc')+';font-size:'+Number(m.font_size||14)+'px">'+renderChatBody(m.body)+'</div>'+media+'</div>';
  }).join('')||'<p class="muted">Be the first to start a conversation.</p>';
  $('messages').querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>openUserMenu(b.dataset.user,b));
  $('messages').scrollTop=$('messages').scrollHeight;
@@ -171,6 +171,7 @@ $('avatarFile').addEventListener('change',async e=>{
 });
 
 let presenceChannel=null,onlineUsers=[],socialTab='online',dmPeer=null,dmSubscription=null;
+let notificationChannel=null;
 function openSocial(){ $('socialPanel').classList.add('open');$('onlineToggle').setAttribute('aria-expanded','true');renderSocialList();}
 function closeSocial(){ $('socialPanel').classList.remove('open');$('onlineToggle').setAttribute('aria-expanded','false');}
 $('onlineToggle').onclick=()=>{$('socialPanel').classList.contains('open')?closeSocial():openSocial()};
