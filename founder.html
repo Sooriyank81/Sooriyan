@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>Founder Command Centre · SOORIYAN</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>Royal Dashboard · SOORIYAN</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
 :root{--bg:#090909;--panel:#15120e;--gold:#c8a45e;--bright:#f0d49a;--cream:#eee7d9;--muted:#aaa092;--line:#49391f}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#392718,#090909 48%);color:var(--cream);font:14px/1.6 'DM Sans',sans-serif}.wrap{width:min(1100px,calc(100% - 28px));margin:auto;padding:20px 0 70px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #c8a45e44;padding:8px 0 18px}.brand{font:600 29px 'Cormorant Garamond';letter-spacing:4px;color:var(--bright);text-decoration:none}.back{color:var(--bright);text-decoration:none;border:1px solid #806235;border-radius:22px;padding:8px 14px}.hero{padding:26px 0 10px}.eyebrow{color:var(--gold);letter-spacing:2px;font-size:11px;font-weight:700}.hero h1{font:600 42px 'Cormorant Garamond';color:var(--bright);margin:3px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#18140e,#0d0c0a);border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0}.metric{font:600 34px 'Cormorant Garamond';color:var(--bright)}.metric-label{font-size:12px;color:var(--muted)}.card h2{font:600 27px 'Cormorant Garamond';color:var(--bright);margin:0 0 12px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:190px}label{display:block;color:#d8c49c;font-size:12px;margin:10px 0 5px}input,select{width:100%;background:#090807;border:1px solid #5a4528;border-radius:8px;padding:12px;color:var(--cream);font:14px 'DM Sans'}button{border:1px solid #a17a40;background:#21190e;color:var(--bright);padding:10px 14px;border-radius:9px;font:600 12px 'DM Sans';cursor:pointer}button.primary{background:linear-gradient(135deg,#f1d18c,#bd8d3d);color:#17120a;border:0}button.danger{border-color:#744337;color:#e6a18e}.notice{margin-top:12px;padding:11px;border:1px solid #6d552d;border-radius:8px;color:#f0d49a;background:#21190e}.hidden{display:none!important}.person{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14}.person:last-child{border:0}.person strong{color:#f0d49a}.pill{display:inline-flex;border:1px solid #b48a45;border-radius:30px;padding:3px 9px;color:#f4d9a2;background:#3a2a12;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}.actions{display:flex;gap:7px;flex-wrap:wrap}.empty{padding:18px;text-align:center;border:1px dashed #49391f;border-radius:10px;color:var(--muted)}.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.quick a{display:block;text-decoration:none;color:var(--bright);border:1px solid #49391f;border-radius:10px;padding:14px;background:#100e0b}.quick a small{display:block;color:var(--muted);margin-top:3px}@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:35px}}@media(max-width:440px){.person{align-items:flex-start;flex-direction:column}.quick{grid-template-columns:1fr}}
 </style></head><body><main class="wrap">
 <header><a class="brand" href="index.html">SOORIYAN</a><a class="back" href="profile.html">← My profile</a></header>
-<section class="hero"><div class="eyebrow">PRIVATE · FOUNDER ONLY</div><h1>Founder Command Centre 👑</h1><div class="muted">Platform overview, community health and member administration.</div></section>
+<section class="hero"><div class="eyebrow">PRIVATE · FOUNDER & MODERATORS</div><h1>Royal Dashboard 👑</h1><div class="muted">Reported content, moderation actions, community health and member administration.</div></section>
 <section id="gate" class="card"><h2>Verifying Founder access…</h2><p class="muted">This control centre is reserved for the Founder.</p></section>
 <div id="panel" class="hidden">
 <div class="grid">
@@ -26,6 +26,7 @@
 <a href="recent-posts.html">🗞 Recent Posts<small>Browse latest community activity.</small></a>
 <a href="notifications.html">🔔 Notifications<small>Open the notification centre.</small></a>
 </div></section>
+<section class="card"><h2>Reported contents & moderation</h2><p class="muted">Review member reports and take proportionate action. Every decision is recorded.</p><div class="row"><button class="primary" id="refreshReports">Refresh reports</button><span class="pill" id="openReportCount">Loading reports…</span></div><div id="reportedContents"><div class="empty">Loading reported contents…</div></div><div id="moderationMsg" class="notice hidden" role="status"></div></section>
 <section class="card"><h2>Member management</h2><p class="muted">Search members, inspect their profile and control profile visibility. Deactivation hides their public profile; it does not delete their account or posts.</p><div class="row"><div class="field"><label for="memberSearch">Search by username or profile name</label><input id="memberSearch" placeholder="Enter username or name" autocomplete="off"></div><button class="primary" id="searchBtn">Search</button><button id="allBtn">Show latest members</button></div><div id="memberResults"><div class="empty">Search for a member to begin.</div></div><div id="memberMsg" class="notice hidden" role="status"></div></section>
 <section class="card"><h2>Platform notes</h2><p class="muted">Traffic, unique visitors, returning users, story reads, ad impressions and revenue should be connected to an analytics provider before being shown as verified figures. This first dashboard shows live counts from the SOORIYAN database and does not invent visitor or revenue numbers.</p></section>
 </div></main>
@@ -66,13 +67,37 @@ async function toggleProfile(id,active){
  msg('Profile '+(active?'deactivated.':'reactivated.')+' The member can also restore a deactivated profile by logging in.');
  await Promise.all([metrics(),showMembers($('memberSearch').value)]);
 }
+const reportTypes={post:'forum_posts',topic:'forum_posts',forum_post:'forum_posts',comment:'forum_comments',forum_comment:'forum_comments',profile_post:'forum_profile_posts',forum_profile_post:'forum_profile_posts',profile_comment:'forum_profile_comments',forum_profile_comment:'forum_profile_comments'};
+async function loadReportedContents(){
+ const host=$('reportedContents');host.innerHTML='<div class="empty">Loading reports…</div>';
+ const q=await db.from('forum_reports').select('id,reporter_id,target_type,target_id,reason,status,created_at').eq('status','open').order('created_at',{ascending:false}).limit(100);
+ if(q.error){host.innerHTML='<div class="empty">Could not load reports: '+esc(q.error.message)+'</div>';return}
+ const reports=q.data||[];$('openReportCount').textContent=reports.length+' open reports';
+ if(!reports.length){host.innerHTML='<div class="empty">No open reports. All clear for now.</div>';return}
+ const contentMap=new Map();
+ for(const table of [...new Set(reports.map(x=>reportTypes[x.target_type]).filter(Boolean))]){const wanted=reports.filter(x=>reportTypes[x.target_type]===table).map(x=>x.target_id);const c=await db.from(table).select('*').in('id',wanted);(c.data||[]).forEach(x=>contentMap.set(x.id,x))}
+ const userIds=[...new Set(reports.map(x=>x.reporter_id).concat([...contentMap.values()].map(x=>x.author_id)).filter(Boolean))];
+ const p=userIds.length?await db.from('forum_profiles').select('user_id,username,display_name').in('user_id',userIds):{data:[]};const people=new Map((p.data||[]).map(x=>[x.user_id,x]));
+ host.innerHTML=reports.map(r=>{const c=contentMap.get(r.target_id),author=people.get(c?.author_id),reporter=people.get(r.reporter_id),body=c?.body||c?.title||'Reported content unavailable';return '<article class="person" style="display:block"><div class="row" style="justify-content:space-between"><strong>'+esc(r.target_type.replace(/_/g,' '))+'</strong><span class="pill">OPEN REPORT</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(body.slice(0,1200))+'</p><div class="muted">Reason: '+esc(r.reason)+' · Reported by '+esc(reporter?.display_name||reporter?.username||'Member')+' · Author: '+esc(author?.display_name||author?.username||'Unknown')+' · '+new Date(r.created_at).toLocaleString()+'</div><div class="actions" style="margin-top:12px"><button class="danger" data-report="'+r.id+'" data-action="remove_post">Remove post</button><button data-report="'+r.id+'" data-action="warning">Give warning</button><button data-report="'+r.id+'" data-action="suspend_3_days">Suspend 3 days</button><button data-report="'+r.id+'" data-action="suspend_7_days">Suspend 1 week</button><button data-report="'+r.id+'" data-action="suspend_10_days">Final suspension · 10 days</button><button class="danger" data-report="'+r.id+'" data-action="ban_user">Remove & ban user</button><button data-report="'+r.id+'" data-action="dismiss">Dismiss report</button></div></article>'}).join('');
+ host.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>moderateReport(b.dataset.report,b.dataset.action));
+}
+async function moderateReport(id,action){
+ const labels={remove_post:'Remove the reported content?',warning:'Issue a formal warning?',suspend_3_days:'Suspend this member for 3 days?',suspend_7_days:'Suspend this member for one week?',suspend_10_days:'Apply the final 10-day suspension?',ban_user:'Permanently ban this member from the Community Centre?',dismiss:'Dismiss this report?'};
+ if(!confirm(labels[action]||'Proceed with this moderation action?'))return;
+ const note=prompt('Optional moderation note (recorded in the audit log):','')||null;
+ const r=await db.rpc('soory_moderate_report',{p_report_id:id,p_action:action,p_duration_days:null,p_note:note});
+ if(r.error){$('moderationMsg').textContent='Action failed: '+r.error.message;$('moderationMsg').classList.remove('hidden');return}
+ $('moderationMsg').textContent='Action completed: '+action.replace(/_/g,' ')+'.';$('moderationMsg').classList.remove('hidden');await Promise.all([loadReportedContents(),metrics()]);
+}
 async function start(){
  const {data:{user},error}=await db.auth.getUser();
- if(error||!user||user.id!==FOUNDER){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Sign in with the Founder account to open this dashboard.</p><a class="back" href="admin.html">Open secure sign-in</a>';return}
- $('gate').classList.add('hidden');$('panel').classList.remove('hidden');
- await Promise.all([metrics(),showMembers('')]);
+ if(error||!user){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Sign in with an authorised Founder or moderator account.</p><a class="back" href="admin.html">Open secure sign-in</a>';return}
+ const staff=user.id===FOUNDER||user.app_metadata?.role==='admin';
+ const [mod,royal]=await Promise.all([db.from('community_moderators').select('user_id').eq('user_id',user.id).eq('active',true).maybeSingle(),db.from('royal_members').select('permissions').eq('user_id',user.id).maybeSingle()]);
+ if(!staff&&!mod.data&&!royal.data?.permissions?.view_reports){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Royal Dashboard is available only to the Founder and appointed moderators.</p><a class="back" href="forum.html">Return to community</a>';return}
+ $('gate').classList.add('hidden');$('panel').classList.remove('hidden');await Promise.all([metrics(),showMembers(''),loadReportedContents()]);
 }
-$('searchBtn').onclick=()=>showMembers($('memberSearch').value);
+$('refreshReports').onclick=loadReportedContents;$('searchBtn').onclick=()=>showMembers($('memberSearch').value);
 $('allBtn').onclick=()=>{$('memberSearch').value='';showMembers('')};
 $('memberSearch').addEventListener('keydown',e=>{if(e.key==='Enter')showMembers($('memberSearch').value)});
 start();
