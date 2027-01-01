@@ -18,7 +18,7 @@
  <div class="avatar-tools"><img id="myAvatar" class="avatar-small" alt="Your chatroom picture" src=""><div style="flex:1"><strong id="myChatNick">Your chat profile</strong><br><small class="muted">Chatroom picture</small></div></div>
  <div id="socialList"></div><div class="social-note" id="socialNote"></div>
 </aside>
-<div class="user-menu" id="userMenu"><button id="menuDM">✉ Direct message</button><button id="menuFriend">♧ Add to friends</button><button id="menuIgnore">🚫 Ignore user</button><button id="menuReport">⚑ Report user</button><hr><button id="menuMute" class="hidden">🔇 Mute in this room</button><button id="menuUnmute" class="hidden">🔊 Unmute in this room</button><button id="menuKick" class="hidden">↪ Kick for 2 days</button><button id="menuBan" class="hidden">⛔ Permanent chatroom ban</button></div>
+<div class="user-menu" id="userMenu"><button id="menuDM">✉ Direct message</button><button id="menuFriend">♧ Add to friends</button><button id="menuIgnore">🚫 Ignore user</button><button id="menuReport">⚑ Report user</button><hr><button id="menuMute" class="hidden">🔇 Mute in this room</button><button id="menuUnmute" class="hidden">🔊 Unmute in this room</button><button id="menuKick" class="hidden">↪ Kick for 2 days</button><button id="menuBan" class="hidden">⛔ Permanent chatroom ban</button><button id="menuUnban" class="hidden">♧ Unban member</button></div>
 <aside class="social-panel notify-panel" id="notifyPanel" aria-label="Notifications"><div class="social-head"><h3>Notifications</h3><button class="social-close" id="closeNotify" aria-label="Close notifications">×</button></div><div id="notifyList"><p class="muted">No new notifications.</p></div></aside>
 <section class="dm-panel" id="dmPanel" aria-label="Direct messages">
  <div class="social-head"><h3 id="dmTitle">Direct message</h3><button class="social-close" id="closeDM" aria-label="Close direct messages">×</button></div>
@@ -136,9 +136,10 @@ async function openUserMenu(id,anchor){
  menu.style.left=Math.max(8,Math.min(window.innerWidth-205,rect.left))+'px';
  menu.style.top=Math.max(8,Math.min(window.innerHeight-250,rect.bottom+5))+'px';
  menu.classList.add('open');
- const [actorRole,targetRole,muted]=await Promise.all([
+ const [actorRole,targetRole,muted,banned]=await Promise.all([
   getChatRole(user.id),getChatRole(id),
-  currentRoom?db.rpc('soory_chat_is_restricted',{p_user:id,p_room:currentRoom.id,p_action:'mute'}):Promise.resolve({data:false})
+  currentRoom?db.rpc('soory_chat_is_restricted',{p_user:id,p_room:currentRoom.id,p_action:'mute'}):Promise.resolve({data:false}),
+  db.rpc('soory_chat_is_restricted',{p_user:id,p_room:currentRoom?.id||'00000000-0000-0000-0000-000000000000',p_action:'ban'})
  ]);
  if(selectedUserId!==id)return;
  $('menuIgnore').disabled=targetRole>0;
@@ -147,16 +148,17 @@ async function openUserMenu(id,anchor){
  $('menuMute').classList.toggle('hidden',!canModerate||!!muted.data);
  $('menuUnmute').classList.toggle('hidden',!canModerate||!muted.data);
  $('menuKick').classList.toggle('hidden',!canModerate);
- $('menuBan').classList.toggle('hidden',actorRole<2||targetRole>=actorRole);
+ $('menuBan').classList.toggle('hidden',actorRole<2||targetRole>=actorRole||!!banned.data);
+ $('menuUnban').classList.toggle('hidden',actorRole<2||targetRole>=actorRole||!banned.data);
 }
 async function performChatModeration(action){
  const id=selectedUserId;if(!id)return;
  $('userMenu').classList.remove('open');
- const labels={mute:'Mute this member in the current room?',unmute:'Unmute this member in the current room?',kick:'Kick this member from the current room for 2 days?',ban:'Permanently ban this member from all chatrooms?'};
+ const labels={mute:'Mute this member in the current room?',unmute:'Unmute this member in the current room?',kick:'Kick this member from the current room for 2 days?',ban:'Permanently ban this member from all chatrooms?',unban:'Remove this permanent chatroom ban?'};
  if(!confirm(labels[action]||'Confirm moderation action?'))return;
  const reason=prompt('Optional moderation reason:')||'';
  const {data,error}=await db.rpc('soory_chat_moderate',{p_target:id,p_action:action,p_room:currentRoom?.id||null,p_reason:reason.trim().slice(0,500)});
- $('chatNotice').textContent=error?error.message:action==='mute'?'Member muted in this room.':action==='unmute'?'Member unmuted.':action==='kick'?'Member kicked for 2 days.':'Member permanently banned from chatrooms.';
+ $('chatNotice').textContent=error?error.message:action==='mute'?'Member muted in this room.':action==='unmute'?'Member unmuted.':action==='kick'?'Member kicked for 2 days.':action==='unban'?'Permanent chatroom ban removed.':'Member permanently banned from chatrooms.';
  if(!error&&$('socialPanel').classList.contains('open'))await renderSocialList();
 }
 document.addEventListener('click',e=>{if(!e.target.closest('#userMenu')&&!e.target.closest('[data-user]'))$('userMenu').classList.remove('open');});
@@ -180,6 +182,7 @@ $('menuMute').onclick=()=>performChatModeration('mute');
 $('menuUnmute').onclick=()=>performChatModeration('unmute');
 $('menuKick').onclick=()=>performChatModeration('kick');
 $('menuBan').onclick=()=>performChatModeration('ban');
+$('menuUnban').onclick=()=>performChatModeration('unban');
 async function refreshRoomRestriction(){
  if(!currentRoom||!user)return;
  const {data:muted}=await db.rpc('soory_chat_is_restricted',{p_user:user.id,p_room:currentRoom.id,p_action:'mute'});
