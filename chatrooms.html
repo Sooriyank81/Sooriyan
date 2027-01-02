@@ -318,6 +318,7 @@ function startPresence(){
 async function getAvatarUrl(){const {data}=await db.from('forum_profiles').select('chat_avatar_url').eq('user_id',user.id).maybeSingle();return data?.chat_avatar_url||'';}
 async function openDM(peerId){
  if(!user||!peerId||peerId===user.id)return;
+ await db.from('chat_dm_hidden_conversations').delete().eq('user_id',user.id).eq('peer_id',peerId);
  $('dmNote').textContent='Opening conversation…';
  $('dmMessages').innerHTML='';
  const pm=await profileMap([peerId]);dmPeer=pm.get(peerId);
