@@ -23,8 +23,9 @@
 <section class="dm-panel" id="dmPanel" aria-label="Direct messages">
  <div class="social-head"><h3 id="dmTitle">Direct message</h3><button class="social-close" id="closeDM" aria-label="Close direct messages">×</button></div>
  <div class="dm-messages" id="dmMessages"></div>
- <div class="dm-compose"><input class="field" id="dmText" maxlength="2000" placeholder="Write a private message"><button class="btn" id="dmSend">Send</button></div>
  <div class="social-note" id="dmNote"></div>
+ <button class="btn hidden" id="dmFriendRequest" type="button">Send friend request to enable DM</button>
+ <div class="dm-compose" id="dmCompose"><input class="field" id="dmText" maxlength="2000" placeholder="Write a private message"><button class="btn" id="dmSend">Send</button></div>
 </section>
 <footer class="footer"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="community-rules.html">Rules &amp; Regulations</a><p>© 2027 SOORIYAN</p></footer>
 <script>
@@ -292,10 +293,27 @@ function startPresence(){
 }
 async function getAvatarUrl(){const {data}=await db.from('forum_profiles').select('chat_avatar_url').eq('user_id',user.id).maybeSingle();return data?.chat_avatar_url||'';}
 async function openDM(peerId){
+ if(!user||!peerId||peerId===user.id)return;
+ $('dmNote').textContent='Opening conversation…';
+ $('dmMessages').innerHTML='';
+ const pm=await profileMap([peerId]);dmPeer=pm.get(peerId);
+ if(!dmPeer){$('dmNote').textContent='Member profile could not be loaded. Please try again.';return;}
  const rows=await loadFriendRows();
- const isFriend=rows.some(x=>x.status==='accepted'&&(x.requester_id===peerId||x.recipient_id===peerId));
- if(!isFriend){$('socialNote').textContent='You can message members after they accept your friend request.';return;}
- const pm=await profileMap([peerId]);dmPeer=pm.get(peerId);$('dmTitle').textContent='Message · '+(dmPeer?.nickname||'Friend');$('dmPanel').classList.add('open');await loadDMs();await refreshNotifications();
+ const isFriend=rows.some(x=>x.status==='accepted'&&((x.requester_id===user.id&&x.recipient_id===peerId)||(x.requester_id===peerId&&x.recipient_id===user.id)));
+ $('dmTitle').textContent='Message · '+(dmPeer.nickname||'Member');
+ $('dmPanel').classList.add('open');
+ $('dmCompose').classList.toggle('hidden',!isFriend);
+ $('dmFriendRequest').classList.toggle('hidden',isFriend);
+ if(!isFriend){
+  const pending=rows.some(x=>(x.requester_id===user.id&&x.recipient_id===peerId)||(x.requester_id===peerId&&x.recipient_id===user.id));
+  $('dmNote').textContent=pending?'A friend request is already pending. Accept the request before messaging.':'Send a friend request first. Private messaging becomes available after it is accepted.';
+  $('dmFriendRequest').textContent=pending?'Friend request pending':'Send friend request to enable DM';
+  $('dmFriendRequest').disabled=pending;
+  return;
+ }
+ $('dmFriendRequest').disabled=false;
+ $('dmNote').textContent='';
+ await loadDMs();await refreshNotifications();
  if(dmSubscription)await db.removeChannel(dmSubscription);
  dmSubscription=db.channel('dm-'+[user.id,peerId].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_direct_messages'},payload=>{if(payload.new&&(payload.new.sender_id===peerId||payload.new.sender_id===user.id))loadDMs();}).subscribe();
 }
@@ -308,6 +326,13 @@ async function loadDMs(){
  $('dmMessages').innerHTML=(data||[]).map(m=>'<div class="dm-bubble '+(m.sender_id===user.id?'mine':'')+'">'+escapeHtml(m.body)+'<small>'+(m.sender_id===user.id?'You':escapeHtml(dmPeer.nickname))+' · '+new Date(m.created_at).toLocaleTimeString()+'</small></div>').join('')||'<p class="muted">Start a private conversation.</p>';
  $('dmMessages').scrollTop=$('dmMessages').scrollHeight;
 }
+$('dmFriendRequest').onclick=async()=>{
+ if(!dmPeer||$('dmFriendRequest').disabled)return;
+ $('dmFriendRequest').disabled=true;
+ await sendFriendRequest(dmPeer.user_id);
+ $('dmNote').textContent=$('socialNote').textContent;
+ $('dmFriendRequest').textContent='Friend request sent';
+};
 $('dmSend').onclick=async()=>{
  if(!dmPeer)return;const body=$('dmText').value.trim();if(!body)return;
  $('dmSend').disabled=true;const {error}=await db.from('chat_direct_messages').insert({sender_id:user.id,recipient_id:dmPeer.user_id,body});$('dmSend').disabled=false;
