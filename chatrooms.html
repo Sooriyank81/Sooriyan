@@ -347,7 +347,7 @@ $('chatMediaFile').onchange=async e=>{
  const {error:upErr}=await db.storage.from('sooriyan-community-media').upload(path,file,{upsert:false,contentType:file.type});
  if(upErr){$('chatNotice').textContent=upErr.message;$('sendMessage').disabled=false;return;}
  const {data:urlData}=db.storage.from('sooriyan-community-media').getPublicUrl(path);
- const {error}=await db.from('chat_messages').insert({room_id:currentRoom.id,user_id:user.id,body:'',media_url:urlData.publicUrl,media_type:file.type==='image/gif'?'gif':'image',font_color:$('fontColor').value,font_size:Number($('fontSize').value),font_family:$('fontFamily').value,is_bold:$('fontBold').checked,is_neon:$('fontNeon').checked});
+ const {error}=await db.from('chat_messages').insert({room_id:currentRoom.id,user_id:user.id,body:' ',media_url:urlData.publicUrl,media_type:file.type==='image/gif'?'gif':'image',font_color:$('fontColor').value,font_size:Number($('fontSize').value),font_family:$('fontFamily').value,is_bold:$('fontBold').checked,is_neon:$('fontNeon').checked});
  $('sendMessage').disabled=false;$('chatNotice').textContent=error?error.message:'Image shared.';
  e.target.value='';if(!error)await loadMessages();
 };
