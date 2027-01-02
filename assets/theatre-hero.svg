@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100b12"/><stop offset=".52" stop-color="#8b3c1b"/><stop offset=".8" stop-color="#e68a35"/><stop offset="1" stop-color="#21100b"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff2b4"/><stop offset=".35" stop-color="#ffc45a"/><stop offset="1" stop-color="#df6b21" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a4"/><stop offset=".45" stop-color="#d99a35"/><stop offset="1" stop-color="#63320e"/></linearGradient>
+ <linearGradient id="curtain" x2="1" y2=".2"><stop stop-color="#190304"/><stop offset=".28" stop-color="#8b1019"/><stop offset=".55" stop-color="#3c060b"/><stop offset=".8" stop-color="#a81721"/><stop offset="1" stop-color="#210305"/></linearGradient>
+ <linearGradient id="seat" x2="0" y2="1"><stop stop-color="#ff4b37"/><stop offset=".25" stop-color="#9b1015"/><stop offset="1" stop-color="#190305"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<rect width="1600" height="600" fill="#080605"/>
+<rect x="210" y="0" width="1390" height="600" fill="url(#sky)"/>
+<circle cx="1230" cy="305" r="150" fill="url(#sun)"/>
+<circle cx="1230" cy="305" r="52" fill="#ffd66b"/>
+<path d="M210 390 Q480 320 690 380 T1110 360 T1600 365 V600 H210Z" fill="#17100b"/>
+<path d="M900 395 Q1110 315 1320 370 T1600 355 V600 H850Z" fill="#1c2112"/>
+<g fill="#111b12"><path d="M1110 410l20-110 20 110zM1150 420l14-88 15 88zM1410 410l18-100 18 100zM1470 420l15-90 15 90z"/><path d="M1118 330q-70-45-90 10q55-10 90 10q-10-45-40-48q35-3 40 28M1140 342q65-55 95-10q-65-5-95 25q15-45 50-55q-40 4-50 40M1422 335q-65-50-90-4q55-8 90 20q-8-48-45-50q40-4 45 34"/></g>
+<g fill="#c58a44" opacity=".65"><path d="M1375 415V250h25v165zM1362 280h52v18h-52zM1370 260h38v20h-38zM1380 235h18v25h-18z"/><path d="M1365 250l22-42 22 42zM1356 298l31-26 31 26zM1358 326l29-22 29 22z"/></g>
+<g opacity=".7" stroke="#d99a42" stroke-width="2" fill="none"><path d="M1390 250v165M1370 298h40M1370 330h40M1375 360h30"/></g>
+<!-- projector light beam -->
+<path d="M340 265 L1180 185 L1180 390 L340 320Z" fill="#ffbd53" opacity=".13" filter="url(#glow)"/>
+<path d="M350 286 L1170 255 L1170 320 L350 305Z" fill="#ffd278" opacity=".15" filter="url(#soft)"/>
+<!-- vintage projector -->
+<g transform="translate(275 150)">
+ <path d="M55 230h190l-18 24H70z" fill="#25130a" stroke="#c18a3a" stroke-width="5"/>
+ <path d="M112 176l-25 54h20l35-54M200 176l28 54h-20l-35-54" fill="#4a2a11" stroke="#b77b30" stroke-width="5"/>
+ <rect x="52" y="105" width="188" height="112" rx="15" fill="#29190d" stroke="url(#gold)" stroke-width="7"/>
+ <rect x="76" y="126" width="140" height="65" rx="8" fill="#090909" stroke="#a66c2a" stroke-width="4"/>
+ <circle cx="238" cy="160" r="31" fill="#1c1109" stroke="#e2ad51" stroke-width="7"/>
+ <circle cx="238" cy="160" r="17" fill="#ffe5a0" opacity=".9"/>
+ <circle cx="238" cy="160" r="9" fill="#fff7d7"/>
+ <g fill="#1a1008" stroke="url(#gold)" stroke-width="8">
+  <circle cx="105" cy="45" r="64"/><circle cx="218" cy="55" r="48"/>
+ </g>
+ <g fill="none" stroke="#e4b458" stroke-width="5"><circle cx="105" cy="45" r="46"/><circle cx="218" cy="55" r="32"/><path d="M105 0v90M60 45h90M73 13l64 64M137 13L73 77M218 23v64M186 55h64M195 32l46 46M241 32l-46 46"/></g>
+ <path d="M115 217h80l-14 28h-55z" fill="#4a2c12" stroke="#b98239" stroke-width="4"/>
+</g>
+<!-- curtains -->
+<path d="M210 0H570Q510 80 555 175Q460 155 440 300Q345 280 310 410Q250 390 210 470Z" fill="url(#curtain)" stroke="#5d0a11" stroke-width="5"/>
+<path d="M210 0Q300 100 260 260Q315 180 345 0M300 0Q380 120 340 280Q420 170 420 0M420 0Q470 100 430 220Q520 120 530 0" fill="none" stroke="#d12a30" stroke-opacity=".4" stroke-width="20"/>
+<path d="M1600 0H1280Q1350 95 1310 175Q1400 155 1425 300Q1510 275 1540 410Q1580 390 1600 450Z" fill="url(#curtain)" stroke="#5d0a11" stroke-width="5"/>
+<path d="M1580 0Q1490 110 1535 260Q1470 170 1445 0M1490 0Q1415 100 1450 280Q1375 165 1370 0" fill="none" stroke="#d12a30" stroke-opacity=".4" stroke-width="20"/>
+<!-- overhead valance -->
+<path d="M210 0H1600Q1530 90 1450 62Q1380 125 1300 55Q1210 125 1130 55Q1040 120 950 55Q860 120 780 55Q690 120 610 55Q520 120 430 55Q330 120 210 0Z" fill="#240306" stroke="#6c1118" stroke-width="5"/>
+<path d="M240 15Q330 100 430 40Q520 105 610 40Q700 105 780 40Q870 105 950 40Q1040 105 1130 40Q1220 105 1300 40Q1400 105 1510 15" fill="none" stroke="#b92a2e" stroke-width="12" opacity=".5"/>
+<!-- cinema seats -->
+<g fill="url(#seat)" stroke="#7c0d13" stroke-width="5">
+ <path d="M210 535q0-75 80-75h95q80 0 80 75v65H210z"/><path d="M430 535q0-75 80-75h95q80 0 80 75v65H430z"/><path d="M650 535q0-75 80-75h95q80 0 80 75v65H650z"/><path d="M870 535q0-75 80-75h95q80 0 80 75v65H870z"/><path d="M1090 535q0-75 80-75h95q80 0 80 75v65H1090z"/><path d="M1310 535q0-75 80-75h95q80 0 80 75v65H1310z"/>
+ <path d="M260 475q0-62 65-62h75q65 0 65 62v55H260z"/><path d="M480 475q0-62 65-62h75q65 0 65 62v55H480z"/><path d="M700 475q0-62 65-62h75q65 0 65 62v55H700z"/><path d="M920 475q0-62 65-62h75q65 0 65 62v55H920z"/><path d="M1140 475q0-62 65-62h75q65 0 65 62v55H1140z"/>
+</g>
+<g fill="none" stroke="#ff6c4d" stroke-opacity=".4" stroke-width="5"><path d="M230 530q10-45 55-50M450 530q10-45 55-50M670 530q10-45 55-50M890 530q10-45 55-50M1110 530q10-45 55-50M1330 530q10-45 55-50"/></g>
+</svg>
