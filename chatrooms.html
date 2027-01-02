@@ -108,7 +108,11 @@ async function loadMessages(){
   const chatPic=profile.chat_avatar_url?'<img class="chat-message-avatar" src="'+escapeHtml(profile.chat_avatar_url)+'" alt="">':'<span class="chat-message-avatar chat-message-fallback">'+escapeHtml(initials(name))+'</span>';
   const media=m.media_url?'<div class="chat-attachment"><img loading="lazy" src="'+escapeHtml(m.media_url)+'" alt="'+(m.media_type==='gif'?'Shared GIF':'Shared image')+'"></div>':'';
   const ownTools=m.user_id===user.id?'<div class="msg-own-tools"><button data-delete-message="'+m.id+'">Delete</button></div>':'';
-  return '<div class="msg '+(ignoredIds.has(m.user_id)?'ignored':'')+'"><div class="chat-message-author"><button class="msg-name" data-user="'+m.user_id+'">'+escapeHtml(name)+(emblem?' <span class="role-emblem">'+emblem+'</span>':'')+'</button><small>'+new Date(m.created_at).toLocaleTimeString()+'</small>'+chatPic+'</div><div style="color:'+escapeHtml(m.font_color||'#eee8dc')+';font-size:'+Number(m.font_size||14)+'px">'+renderChatBody(m.body)+'</div>'+media+ownTools+'</div>';
+  const allowedFonts={'DM Sans':'Arial, sans-serif','Arial':'Arial, sans-serif','Georgia':'Georgia, serif','Courier New':'"Courier New", monospace','Times New Roman':'"Times New Roman", serif'};
+  const fontFamily=allowedFonts[m.font_family]||'Arial, sans-serif';
+  const fontWeight=m.is_bold?'700':'400';
+  const textShadow=m.is_neon?'0 0 5px currentColor, 0 0 12px currentColor':'none';
+  return '<div class="msg '+(ignoredIds.has(m.user_id)?'ignored':'')+'"><div class="chat-message-author"><button class="msg-name" data-user="'+m.user_id+'">'+escapeHtml(name)+(emblem?' <span class="role-emblem">'+emblem+'</span>':'')+'</button><small>'+new Date(m.created_at).toLocaleTimeString()+'</small>'+chatPic+'</div><div class="chat-message-body" style="color:'+escapeHtml(m.font_color||'#eee8dc')+';font-size:'+Math.max(10,Math.min(32,Number(m.font_size)||14))+'px;font-family:'+fontFamily+';font-weight:'+fontWeight+';text-shadow:'+textShadow+'">'+renderChatBody(m.body)+'</div>'+media+ownTools+'</div>';
  }).join('')||'<p class="muted">Be the first to start a conversation.</p>';
  $('messages').querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>openUserMenu(b.dataset.user,b));
  $('messages').querySelectorAll('[data-delete-message]').forEach(b=>b.onclick=()=>deleteOwnMessage(b.dataset.deleteMessage));
