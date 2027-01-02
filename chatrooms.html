@@ -413,17 +413,20 @@ $('messageText').addEventListener('input',async()=>{
 });
 async function refreshNotifications(){
  if(!user)return;
- const [req,dm]=await Promise.all([
+ const [req,dm,mentions]=await Promise.all([
   db.from('chat_friend_requests').select('id,requester_id,created_at').eq('recipient_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(20),
-  db.from('chat_direct_messages').select('id,sender_id,body,created_at').eq('recipient_id',user.id).is('read_at',null).order('created_at',{ascending:false}).limit(30)
+  db.from('chat_direct_messages').select('id,sender_id,body,created_at').eq('recipient_id',user.id).is('read_at',null).order('created_at',{ascending:false}).limit(30),
+  db.from('chat_mentions').select('id,message_id,room_id,mentioned_by,created_at').eq('mentioned_user_id',user.id).is('read_at',null).order('created_at',{ascending:false}).limit(20)
  ]);
- const requests=req.data||[],messages=dm.data||[],count=requests.length+messages.length;
+ const requests=req.data||[],messages=dm.data||[],mentionRows=mentions.data||[],count=requests.length+messages.length+mentionRows.length;
  $('notifyBadge').textContent=String(count);$('notifyBadge').classList.toggle('hidden',!count);
- const ids=[...new Set([...requests.map(x=>x.requester_id),...messages.map(x=>x.sender_id)])],pm=await profileMap(ids);
+ const ids=[...new Set([...requests.map(x=>x.requester_id),...messages.map(x=>x.sender_id),...mentionRows.map(x=>x.mentioned_by)])],pm=await profileMap(ids);
  const host=$('notifyList');
  const reqHtml=requests.map(x=>{const p=pm.get(x.requester_id)||{};return '<div class="notify-item"><strong>Friend request</strong><p>'+escapeHtml(p.nickname||p.display_name||'A member')+' sent you a friend request.</p><button class="mini-btn" data-accept-notify="'+x.id+'">Accept</button><button class="mini-btn" data-open-person="'+x.requester_id+'">View profile</button></div>';}).join('');
  const dmHtml=messages.map(x=>{const p=pm.get(x.sender_id)||{};return '<button class="notify-item notify-dm" data-open-dm="'+x.sender_id+'"><strong>New direct message · '+escapeHtml(p.nickname||p.display_name||'Member')+'</strong><p>'+escapeHtml((x.body||'').slice(0,90))+'</p></button>';}).join('');
- host.innerHTML=reqHtml+dmHtml||'<p class="muted">No new notifications.</p>';
+ const mentionHtml=mentionRows.map(x=>{const p=pm.get(x.mentioned_by)||{};return '<button class="notify-item" data-open-mention="'+x.id+'" data-room-id="'+x.room_id+'"><strong>🔔 You were mentioned · '+escapeHtml(p.nickname||'Member')+'</strong><p>Someone mentioned you in a chatroom.</p></button>';}).join('');
+ host.innerHTML=reqHtml+dmHtml+mentionHtml||'<p class="muted">No new notifications.</p>';
+ host.querySelectorAll('[data-open-mention]').forEach(b=>b.onclick=async()=>{await db.from('chat_mentions').update({read_at:new Date().toISOString()}).eq('id',b.dataset.openMention);const {data}=await db.from('chat_rooms').select('slug').eq('id',b.dataset.roomId).maybeSingle();$('notifyPanel').classList.remove('open');if(data?.slug)loadRoom(data.slug);});
  host.querySelectorAll('[data-accept-notify]').forEach(b=>b.onclick=()=>respondFriendRequest(b.dataset.acceptNotify,'accepted'));
  host.querySelectorAll('[data-open-dm]').forEach(b=>b.onclick=()=>{$('notifyPanel').classList.remove('open');openDM(b.dataset.openDm);});
  host.querySelectorAll('[data-open-person]').forEach(b=>b.onclick=()=>{$('notifyPanel').classList.remove('open');openUserMenu(b.dataset.openPerson,b);});
