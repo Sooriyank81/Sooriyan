@@ -10,8 +10,8 @@
 </defs>
 <rect width="1600" height="600" fill="#080605"/>
 <rect x="210" y="0" width="1390" height="600" fill="url(#sky)"/>
-<circle cx="1230" cy="305" r="150" fill="url(#sun)"/>
-<circle cx="1230" cy="305" r="52" fill="#ffd66b"/>
+<circle cx="820" cy="205" r="205" fill="url(#sun)"/><g stroke="#f7bd50" stroke-width="8" stroke-linecap="round" opacity=".9"><path d="M820 35v-38M735 55l-25-34M905 55l25-34M680 125l-38-13M960 125l38-13M655 210h-40M985 210h40M710 285l-28 30M930 285l28 30"/></g>
+<circle cx="820" cy="205" r="68" fill="#ffd66b"/>
 <path d="M210 390 Q480 320 690 380 T1110 360 T1600 365 V600 H210Z" fill="#17100b"/>
 <path d="M900 395 Q1110 315 1320 370 T1600 355 V600 H850Z" fill="#1c2112"/>
 <g fill="#111b12"><path d="M1110 410l20-110 20 110zM1150 420l14-88 15 88zM1410 410l18-100 18 100zM1470 420l15-90 15 90z"/><path d="M1118 330q-70-45-90 10q55-10 90 10q-10-45-40-48q35-3 40 28M1140 342q65-55 95-10q-65-5-95 25q15-45 50-55q-40 4-50 40M1422 335q-65-50-90-4q55-8 90 20q-8-48-45-50q40-4 45 34"/></g>
