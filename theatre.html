@@ -39,6 +39,6 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if
 document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');let shown=0;document.querySelectorAll('.room').forEach(r=>{const ok=b.dataset.cat==='all'||r.dataset.category.split(' ').includes(b.dataset.cat);r.style.display=ok?'':'none';if(ok)shown++});document.getElementById('empty').style.display=shown?'none':'block'}));
 document.getElementById('createPreview').addEventListener('click',()=>{const name=document.getElementById('theatreName').value.trim();if(!name){alert('Please enter a theatre name.');return}alert('Theatre UI preview is ready. Actual room creation will be enabled after backend integration.');document.getElementById('createModal').classList.remove('open')});
 document.getElementById('joinPreview').addEventListener('click',()=>{const code=document.getElementById('roomCode').value.trim();if(!code){alert('Please enter a Room ID.');return}alert('Room ID joining will be enabled after backend integration.')});
-document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>alert('Theatre joining will be connected to the approved-member and room access system in the next phase.')));
+document.querySelectorAll('.join').forEach(b=>b.addEventListener('click',()=>{window.location.href='theatre-room.html?room='+encodeURIComponent(b.dataset.room||'SOORIYAN Theatre')}));
 </script>
 </body></html>
