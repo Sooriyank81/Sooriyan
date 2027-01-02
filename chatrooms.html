@@ -396,7 +396,7 @@ function playMentionSound(){
 async function createMessageMentions(messageId,body){
  const tokens=[...body.matchAll(/@([A-Za-z0-9_.-]{3,24})/g)].map(x=>x[1].toLowerCase());
  if(!tokens.length)return;
- const {data}=await db.from('chat_nicknames').select('user_id,nickname').in('nickname',tokens);
+ const {data}=await db.from('chat_nicknames').select('user_id,nickname').or(tokens.map(n=>'nickname.ilike.'+n).join(','));
  const rows=(data||[]).filter(x=>x.user_id!==user.id).map(x=>({message_id:messageId,room_id:currentRoom.id,mentioned_user_id:x.user_id,mentioned_by:user.id}));
  if(rows.length)await db.from('chat_mentions').upsert(rows,{onConflict:'message_id,mentioned_user_id',ignoreDuplicates:true});
 }
