@@ -18,6 +18,30 @@
 <div class="card"><div class="metric" id="reports">—</div><div class="metric-label">Open reports</div></div>
 <div class="card"><div class="metric" id="royals">—</div><div class="metric-label">Royal appointments</div></div>
 </div>
+<section class="card" id="systemHealthCard">
+<h2>System health & usage</h2>
+<p class="muted">Database and file-storage usage, with early-warning thresholds. This panel is visible only to authorised Founder/Admin accounts.</p>
+<div class="row" style="align-items:center"><button class="primary" id="refreshUsage">Refresh usage</button><span class="pill" id="usageStatus">Not checked</span><span class="muted" id="usageCheckedAt"></span></div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><div class="metric" id="usageDb">—</div><div class="metric-label">Database size</div><div class="muted" id="usageDbPct">—</div></div>
+<div class="card"><div class="metric" id="usageStorage">—</div><div class="metric-label">Storage used</div><div class="muted" id="usageStoragePct">—</div></div>
+<div class="card"><div class="metric" id="usageUsers">—</div><div class="metric-label">Registered accounts</div></div>
+<div class="card"><div class="metric" id="usageObjects">—</div><div class="metric-label">Stored files</div></div>
+<div class="card"><div class="metric" id="usageChat">—</div><div class="metric-label">Chat messages</div></div>
+<div class="card"><div class="metric" id="usageForum">—</div><div class="metric-label">Forum posts</div></div>
+<div class="card"><div class="metric" id="usageComments">—</div><div class="metric-label">Forum comments</div></div>
+<div class="card"><div class="metric" id="usageDm">—</div><div class="metric-label">Direct messages</div></div>
+</div>
+<div class="row" style="margin-top:12px">
+<div class="field"><label for="dbLimitMb">Database capacity reference (MB)</label><input id="dbLimitMb" type="number" min="1" step="1" value="500"></div>
+<div class="field"><label for="storageLimitMb">Storage capacity reference (MB)</label><input id="storageLimitMb" type="number" min="1" step="1" value="1024"></div>
+<div class="field"><label for="warningAt">Early warning threshold (%)</label><input id="warningAt" type="number" min="1" max="99" step="1" value="80"></div>
+<button id="saveUsageThresholds">Save thresholds</button>
+</div>
+<div id="usageBars" style="margin-top:14px"></div>
+<div id="usageAdvice" class="notice" role="status">Refresh usage to check system capacity.</div>
+<p class="muted">Capacity references are configurable estimates, not live plan entitlements. Confirm the current Supabase plan quotas in your Supabase billing dashboard. This panel measures database and stored-object usage; it does not measure concurrent users, realtime connections, bandwidth, or monthly egress.</p>
+</section>
 <section class="card"><h2>Administration shortcuts</h2><div class="quick">
 <a href="royal-control.html">👑 Royal Control Centre<small>Appoint and remove royal titles, view appointment history.</small></a>
 <a href="admin.html">✍️ Author Panel<small>Manage stories and reflections.</small></a>
@@ -37,6 +61,29 @@ const db=window.supabase.createClient(URL,KEY,{auth:{storageKey:'sooriyan-shared
 const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function msg(s){$('memberMsg').textContent=s;$('memberMsg').classList.remove('hidden')}
 async function count(table,filter){let q=db.from(table).select('*',{count:'exact',head:true});if(filter)q=filter(q);const r=await q;return r.error?'—':(r.count??0)}
+function fmtBytes(n){n=Number(n||0);if(n<1024)return n+' B';const u=['KB','MB','GB','TB'];let i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(1)+' '+u[i]}
+function usageThresholds(){try{return JSON.parse(localStorage.getItem('sooriyanUsageThresholds')||'{}')}catch(_){return {}}}
+function setUsageAdvice(items){const host=$('usageAdvice');host.textContent=items.length?items.join(' · '):'All monitored resources are below the configured warning thresholds. Keep monitoring as traffic grows.';host.style.borderColor=items.length?'#a66b42':'#6d552d'}
+async function loadUsage(){
+ const status=$('usageStatus');status.textContent='Checking…';
+ const {data,error}=await db.rpc('soory_admin_usage_snapshot');
+ if(error){status.textContent='Unavailable';$('usageAdvice').textContent='Could not retrieve protected usage metrics: '+error.message;return}
+ const d=data||{},t=usageThresholds();
+ const dbLimit=Number(t.dbLimitMb||$('dbLimitMb').value||500),storageLimit=Number(t.storageLimitMb||$('storageLimitMb').value||1024),warn=Number(t.warningAt||$('warningAt').value||80);
+ $('dbLimitMb').value=dbLimit;$('storageLimitMb').value=storageLimit;$('warningAt').value=warn;
+ const dbMb=Number(d.database_bytes||0)/1048576,storageMb=Number(d.storage_bytes||0)/1048576;
+ const dbPct=dbLimit>0?dbMb/dbLimit*100:0,storagePct=storageLimit>0?storageMb/storageLimit*100:0;
+ $('usageDb').textContent=fmtBytes(d.database_bytes);$('usageDbPct').textContent=dbPct.toFixed(1)+'% of '+dbLimit+' MB reference';
+ $('usageStorage').textContent=fmtBytes(d.storage_bytes);$('usageStoragePct').textContent=storagePct.toFixed(1)+'% of '+storageLimit+' MB reference';
+ $('usageUsers').textContent=Number(d.auth_users||0).toLocaleString();$('usageObjects').textContent=Number(d.storage_objects||0).toLocaleString();
+ $('usageChat').textContent=Number(d.chat_messages||0).toLocaleString();$('usageForum').textContent=Number(d.forum_posts||0).toLocaleString();$('usageComments').textContent=Number(d.forum_comments||0).toLocaleString();$('usageDm').textContent=Number(d.direct_messages||0).toLocaleString();
+ $('usageCheckedAt').textContent=d.checked_at?'Checked '+new Date(d.checked_at).toLocaleString():'';
+ const items=[];if(dbPct>=warn)items.push('Database usage has reached '+dbPct.toFixed(1)+'% of its reference capacity. Review old data, indexes and plan limits.');
+ if(storagePct>=warn)items.push('Storage usage has reached '+storagePct.toFixed(1)+'% of its reference capacity. Review large/unused uploads and retention.');
+ if(dbPct>=95||storagePct>=95)status.textContent='Critical';else if(items.length)status.textContent='Warning';else status.textContent='Healthy';
+ $('usageBars').innerHTML=[['Database',dbPct],['Storage',storagePct]].map(([name,pct])=>'<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><strong>'+name+'</strong><span class="muted">'+pct.toFixed(1)+'%</span></div><div style="height:9px;background:#30291e;border-radius:20px;overflow:hidden"><div style="height:9px;width:'+Math.min(100,pct)+'%;background:'+(pct>=95?'#d66b55':pct>=warn?'#d6a64f':'#4f9b71')+'"></div></div></div>').join('');
+ setUsageAdvice(items);
+}
 async function metrics(){
  const [m,a,t,p,c,r,rep,roy]=await Promise.all([
  count('forum_profiles'),count('forum_profiles',q=>q.eq('is_active',true)),count('forum_posts'),count('forum_profile_posts'),count('forum_comments'),count('forum_reactions'),count('forum_reports',q=>q.eq('status','open')),count('royal_members')
@@ -95,8 +142,10 @@ async function start(){
  const staff=user.id===FOUNDER||user.app_metadata?.role==='admin';
  const [mod,royal]=await Promise.all([db.from('community_moderators').select('user_id').eq('user_id',user.id).eq('active',true).maybeSingle(),db.from('royal_members').select('permissions').eq('user_id',user.id).maybeSingle()]);
  if(!staff&&!mod.data&&!royal.data?.permissions?.view_reports){$('gate').innerHTML='<h2>Access restricted</h2><p class="muted">Royal Dashboard is available only to the Founder and appointed moderators.</p><a class="back" href="forum.html">Return to community</a>';return}
- $('gate').classList.add('hidden');$('panel').classList.remove('hidden');await Promise.all([metrics(),showMembers(''),loadReportedContents()]);
+ $('gate').classList.add('hidden');$('panel').classList.remove('hidden');await Promise.all([metrics(),showMembers(''),loadReportedContents(),loadUsage()]);
 }
+$('refreshUsage').onclick=loadUsage;
+$('saveUsageThresholds').onclick=()=>{const v={dbLimitMb:Number($('dbLimitMb').value),storageLimitMb:Number($('storageLimitMb').value),warningAt:Number($('warningAt').value)};if(!v.dbLimitMb||!v.storageLimitMb||v.warningAt<1||v.warningAt>99){alert('Enter valid capacity references and a warning threshold from 1 to 99%.');return}localStorage.setItem('sooriyanUsageThresholds',JSON.stringify(v));loadUsage()};
 $('refreshReports').onclick=loadReportedContents;$('searchBtn').onclick=()=>showMembers($('memberSearch').value);
 $('allBtn').onclick=()=>{$('memberSearch').value='';showMembers('')};
 $('memberSearch').addEventListener('keydown',e=>{if(e.key==='Enter')showMembers($('memberSearch').value)});
